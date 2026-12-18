@@ -34,5 +34,8 @@ jobs:
         run: python -m ruff check .
       - name: Tests
         run: python -m pytest -q
+      - name: Browser workflow with simulated camera
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: python -m pytest -q --browser -m browser
       - name: Isolated HTTP smoke test
         run: python scripts/smoke.py

@@ -10,6 +10,7 @@
   <script src="{% static 'js/theme.js' %}"></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <script src="{% static 'js/app.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
   {% include "components/icons.html" %}

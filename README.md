@@ -1,6 +1,6 @@
 # ABB PanelSight
 
-PanelSight is the Phase 1 foundation for an industrial electrical panel inspection application. It provides a Django workspace, role-based access, terminal account management, and operational checks. Inspection and inference workflows are reserved for later phases.
+PanelSight provides a Django workspace for industrial electrical panel inspection. Phase 2 adds shared image upload, browser camera capture and precise crop preparation to Inspection Setup and Inspection. Inference and inspection workflows remain reserved for later phases.
 
 ## Windows installation
 
@@ -41,9 +41,30 @@ These commands require trusted terminal access to the application and database. 
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe scripts\smoke.py
+.\.venv\Scripts\python.exe -m scripts.benchmark_acquisition
 ```
 
 The smoke test starts a local HTTP server against a temporary database with temporary accounts. It exercises both roles and removes its own temporary files on completion.
+
+To run the opt-in Chrome workflow test with simulated camera media, install Chrome and run
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --browser -m browser
+```
+
+Selenium Manager locates a matching driver. The normal test command skips this browser test. See the Phase 2 report for the environment-specific browser results.
+
+## Image preparation
+
+Sign in as ADMIN to open Inspection Setup or as ADMIN or INSPECTOR to open Inspection. Choose or drop a JPEG, PNG or WebP image, or explicitly open the camera on localhost or HTTPS. Draw a crop, adjust its edges or enter exact pixel coordinates, then prepare it. Both pages use the same component. No provider credentials are needed.
+
+Images are temporary and private. Configure limits in `.env` using the values in `.env.example`. The default upload limit is 20 MiB and the decoded limit is 24 million pixels. Run the following command periodically to remove expired acquisitions and their files
+
+```powershell
+.\.venv\Scripts\python.exe manage.py cleanup_acquisitions
+```
+
+The default expiry is 24 hours. Prepared files must be promoted by a future authorized workflow before expiry if they need durable retention.
 
 ## Configuration and deployment
 
@@ -53,6 +74,8 @@ Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Inference optimization strategy](docs/INFERENCE_OPTIMIZATION_STRATEGY.md)
+- [Image acquisition contract](docs/IMAGE_ACQUISITION_CONTRACT.md)
+- [Phase 2 implementation report](docs/PHASE_02_IMPLEMENTATION_REPORT.md)
 - [Security](docs/SECURITY.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Phase 1 implementation report](docs/PHASE_01_IMPLEMENTATION_REPORT.md)

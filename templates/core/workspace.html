@@ -1,6 +1,13 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ page.title }} · ABB PanelSight{% endblock %}
 {% block breadcrumb %}{{ page.title }}{% endblock %}
+{% block extra_head %}
+{% if page.name == "setup" or page.name == "inspection" %}
+<link rel="stylesheet" href="{% static 'css/image_acquisition.css' %}">
+<script src="{% static 'js/image_acquisition.js' %}" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <div class="page-heading">
   <div class="eyebrow">Panel workspace</div>
@@ -8,7 +15,12 @@
   <p>{{ page.description }}</p>
 </div>
 <section class="card" aria-label="{{ page.title }}">
+  {% if page.name == "setup" or page.name == "inspection" %}
+  <div class="card-header"><span>Image acquisition</span><span class="status-badge">Temporary</span></div>
+  {% include "components/image_acquisition.html" %}
+  {% else %}
   <div class="card-header"><span>{{ page.title }}</span><span class="status-badge">Workspace</span></div>
   {% include "components/empty.html" %}
+  {% endif %}
 </section>
 {% endblock %}

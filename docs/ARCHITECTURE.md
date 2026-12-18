@@ -1,5 +1,11 @@
 # Architecture
 
+## Image acquisition
+
+`common.image_acquisition` provides independent decoding, coordinate, cropping and quality functions. Its service layer owns authorization, temporary storage and lifecycle operations. `apps.acquisitions` stores owner, purpose, expiry and metadata in Django. Both Inspection Setup and Inspection use the same template, CSS and JavaScript component.
+
+Uploads are decoded and orientation-normalized on the server before the browser displays the crop canvas. Original bytes, a normalized PNG and a cropped PNG are stored separately under the private media root. The crop is immutable after preparation. See the [versioned contract](IMAGE_ACQUISITION_CONTRACT.md) for coordinates and integration.
+
 ## Modular monolith
 
 The application runs as one Django deployment using templates, CSS and vanilla JavaScript. Django owns routing, authentication, sessions, CSRF protection, migrations and ORM access. SQLite is the Phase 1 database.

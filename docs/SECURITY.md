@@ -22,6 +22,8 @@ Production enables secure cookies, HTTPS redirection and clickjacking protection
 
 Django ORM queries and template autoescaping protect normal data access and rendering. The application limits declared request sizes and Django limits non-file request data. Configure matching body limits at the TLS proxy to cover streamed requests and server buffering. Private media and evidence are outside the public URL configuration. Logging redacts configured secrets, common credential fields and URL query strings. Avoid logging private evidence or arbitrary request bodies.
 
+Image upload routes have a separate authorized limit. A Django upload handler counts actual file bytes, and decoding checks format, dimensions, frame count and Pillow decompression limits. The application preserves original bytes and writes derivatives atomically without overwriting existing files. Image reads check owner, purpose, role, expiry and SHA-256. Schedule the expiry cleanup command and protect the private media root with OS access controls.
+
 ## Operations
 
 Restrict access to terminal commands, database files, backups, logs and private storage. Back up SQLite consistently using an approved procedure and test recovery. Use a production WSGI or ASGI server behind TLS. Run deployment checks with isolated or approved configuration before release.

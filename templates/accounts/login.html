@@ -31,7 +31,7 @@
       <p class="muted">Enter your PanelSight account credentials.</p>
       {% if throttled %}<div class="form-alert" role="alert">Too many sign-in attempts. Please try again later.</div>{% endif %}
       {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-      <form method="post" class="login-form" data-loading>
+      <form method="post" class="login-form" data-loading data-loading-label="Signing in…">
         {% csrf_token %}
         <div class="field">
           <label for="{{ form.username.id_for_label }}">Username</label>

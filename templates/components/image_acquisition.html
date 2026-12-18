@@ -1,0 +1,53 @@
+<div class="image-acquisition" data-image-acquisition
+     data-upload-url="{% url 'acquisition_upload' page.name %}"
+     data-prepare-url="{% url 'acquisition_prepare' '00000000-0000-0000-0000-000000000000' %}"
+     data-max-bytes="{{ image_max_bytes }}" data-min-crop="{{ image_min_crop }}">
+  {% csrf_token %}
+  <p class="acq-intro">Upload a photograph or capture one, then select the device area in the image.</p>
+  <div class="acq-drop" data-drop>
+    <strong>Drop an image here</strong>
+    <span>JPEG, PNG or WebP · up to {{ image_max_bytes|filesizeformat }}</span>
+    <div class="acq-actions">
+      <label class="button button-secondary acq-file-label"><span data-file-label>Choose image</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" data-file>
+      </label>
+      <button class="button button-secondary" type="button" data-camera>Open camera</button>
+    </div>
+  </div>
+  <div class="acq-camera" data-camera-panel hidden>
+    <label>Camera <select data-camera-select aria-label="Select camera"></select></label>
+    <video data-video autoplay playsinline muted></video>
+    <div class="acq-actions">
+      <button class="button button-primary" type="button" data-capture disabled>Capture photo</button>
+      <button class="button button-secondary" type="button" data-stop-camera>Close camera</button>
+    </div>
+  </div>
+  <div class="acq-message" data-message role="status" aria-live="polite" hidden></div>
+  <section class="acq-editor" data-editor hidden>
+    <div class="acq-file-info">
+      <strong data-filename></strong>
+      <div class="acq-actions">
+        <button class="button button-secondary" type="button" data-retake hidden>Retake photo</button>
+        <button class="button button-secondary" type="button" data-remove>Remove image</button>
+      </div>
+    </div>
+    <p>Drag across the image to select a rectangle. Drag its edges to resize or its center to move.</p>
+    <div class="acq-canvas-wrap"><canvas data-canvas aria-label="Image crop selection"></canvas></div>
+    <div class="acq-fields">
+      <label>X <input type="number" min="0" step="1" data-coordinate="x"></label>
+      <label>Y <input type="number" min="0" step="1" data-coordinate="y"></label>
+      <label>Width <input type="number" min="1" step="1" data-coordinate="width"></label>
+      <label>Height <input type="number" min="1" step="1" data-coordinate="height"></label>
+    </div>
+    <div class="acq-actions">
+      <button class="button button-secondary" type="button" data-reset>Reset crop</button>
+      <button class="button button-secondary" type="button" data-full>Use full image</button>
+    </div>
+    <div class="acq-preview" data-preview-wrap hidden>
+      <h3>Cropped preview</h3>
+      <canvas data-preview aria-label="Cropped image preview"></canvas>
+    </div>
+    <button class="button button-primary" type="button" data-confirm-crop disabled>{{ acquisition_action|default:"Prepare image" }}</button>
+  </section>
+  <div class="acq-result" data-result role="status" hidden></div>
+</div>

@@ -10,4 +10,10 @@ Configure `PANELSIGHT_CSRF_TRUSTED_ORIGINS` only for approved HTTPS origins when
 
 Set `PANELSIGHT_HSTS_SECONDS` according to the TLS rollout plan. Enable `PANELSIGHT_HSTS_INCLUDE_SUBDOMAINS` and `PANELSIGHT_HSTS_PRELOAD` only after reviewing domain ownership and long-term HTTPS support. Django deployment checks may warn when these opt-in settings are disabled.
 
-Run `python manage.py check --deploy` and review all warnings. Monitor `/health/live/` and `/health/ready/` over the configured HTTPS endpoint. Readiness requires migrated account and session tables and never contacts a paid service.
+Run `python manage.py check --deploy` and review all warnings. Monitor `/health/live/` and `/health/ready/` over the configured HTTPS endpoint. Readiness requires migrated account, session and acquisition tables and never contacts a paid service.
+
+## Image uploads
+
+Set proxy body limits to match the application. With the defaults, allow 21 MiB for the two upload routes, including multipart overhead, and retain the 2 MiB limit elsewhere. For example, an Nginx location matching `^/image-acquisitions/(setup|inspection)/upload/$` can set `client_max_body_size 21m` and proxy to the application. Keep the normal location at `client_max_body_size 2m`. Adjust both when changing the application limits.
+
+Bound concurrent upload requests and memory at the server and proxy. Decoded images and lossless PNG encoding can consume substantially more memory than the upload. Keep private media outside all static and proxy-served directories. Restrict access to the service account and schedule `python manage.py cleanup_acquisitions` to remove expired temporary files.

@@ -1,0 +1,27 @@
+.image-acquisition { padding: clamp(16px, 3vw, 26px); display: grid; gap: 16px; }
+.image-acquisition [hidden] { display: none !important; }
+.acq-intro, .acq-editor > p { color: var(--muted); font-size: 14px; }
+.acq-drop { border: 2px dashed var(--input-border); border-radius: var(--radius); min-height: 150px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 22px; text-align: center; }
+.acq-drop > span { color: var(--subtle); font-size: 13px; }
+.acq-drop.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+.acq-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acq-drop .acq-actions { justify-content: center; margin-top: 6px; }
+.acq-file-label { position: relative; cursor: pointer; }
+.acq-file-label input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.acq-file-label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.acq-camera, .acq-editor { display: grid; gap: 12px; }
+.acq-camera video { width: min(100%, 640px); max-height: 420px; background: #111; border-radius: 8px; }
+.acq-camera select, .acq-fields input { border: 1px solid var(--input-border); border-radius: 6px; padding: 8px; background: var(--surface); color: var(--text); }
+.acq-file-info { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.acq-canvas-wrap { overflow: hidden; background: #17202e; border-radius: 8px; display: grid; justify-items: center; }
+.acq-canvas-wrap canvas { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+.acq-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.acq-fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.acq-fields input { width: 100%; min-width: 0; }
+.acq-preview { display: grid; gap: 8px; }
+.acq-preview h3 { margin: 0; font-size: 15px; }
+.acq-preview canvas { max-width: min(100%, 600px); height: auto; border: 1px solid var(--border); border-radius: 6px; }
+.acq-editor > [data-confirm-crop] { justify-self: start; }
+.acq-message, .acq-result { padding: 10px 12px; background: var(--surface-hover); border: 1px solid var(--border); border-radius: 7px; overflow-wrap: anywhere; }
+.acq-message.error { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+@media (max-width: 560px) { .acq-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

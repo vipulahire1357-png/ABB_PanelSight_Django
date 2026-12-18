@@ -57,14 +57,15 @@
   });
   dialog?.addEventListener("close", () => { pending = null; });
   document.querySelectorAll("form[data-loading]").forEach((form) => {
+    const label = form.querySelector("[data-button-label]");
+    if (label) form.dataset.originalLabel = label.textContent;
     form.addEventListener("submit", (event) => {
       if (event.defaultPrevented) return;
       const button = form.querySelector("button[type=submit]");
       if (!button) return;
       button.disabled = true;
       button.querySelector(".spinner")?.removeAttribute("hidden");
-      const label = button.querySelector("[data-button-label]");
-      if (label) label.textContent = "Signing in…";
+      if (label) label.textContent = form.dataset.loadingLabel || "Loading…";
     });
   });
   window.addEventListener("pageshow", () => {
@@ -72,7 +73,7 @@
       button.disabled = false;
       button.querySelector(".spinner")?.setAttribute("hidden", "");
       const label = button.querySelector("[data-button-label]");
-      if (label) label.textContent = "Sign in";
+      if (label) label.textContent = button.form.dataset.originalLabel || "Submit";
     });
   });
   document.querySelectorAll("[data-dismiss-toast]").forEach((button) => {

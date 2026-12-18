@@ -2,10 +2,10 @@ from common.security.permissions import permitted, role_for
 
 PAGES = (
     {"name": "setup", "title": "Inspection Setup", "icon": "sliders",
-     "description": "Prepare the configuration for future panel inspections.",
+     "description": "Prepare a reference image for future inspection setup.",
      "empty": "No inspection setup configured"},
     {"name": "inspection", "title": "Inspection", "icon": "scan",
-     "description": "Access the workspace for electrical panel inspections.",
+     "description": "Acquire and prepare a device image for inspection.",
      "empty": "No inspections available"},
     {"name": "results", "title": "Inspection Results & Review", "icon": "clipboard",
      "description": "Review inspection results and supporting evidence.",

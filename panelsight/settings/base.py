@@ -9,6 +9,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "apps.accounts",
+    "apps.acquisitions",
     "apps.core",
     "apps.projects",
     "apps.references",
@@ -18,11 +19,11 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "common.security.middleware.RequestSizeMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "common.security.middleware.RequestSizeMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "common.security.middleware.PrivateResponseMiddleware",
@@ -78,6 +79,26 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 1
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20
+FILE_UPLOAD_HANDLERS = [
+    "common.image_acquisition.uploads.BoundedUploadHandler",
+    "django.core.files.uploadhandler.MemoryFileUploadHandler",
+    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
+]
+IMAGE_MAX_BYTES = int(value("IMAGE_MAX_BYTES", str(20 * 1024 * 1024)))
+IMAGE_MAX_PIXELS = int(value("IMAGE_MAX_PIXELS", "24000000"))
+IMAGE_MAX_SIDE = int(value("IMAGE_MAX_SIDE", "16000"))
+IMAGE_MIN_SIDE = int(value("IMAGE_MIN_SIDE", "32"))
+IMAGE_MIN_CROP_SIDE = int(value("IMAGE_MIN_CROP_SIDE", "32"))
+IMAGE_BLUR_THRESHOLD = float(value("IMAGE_BLUR_THRESHOLD", "60"))
+IMAGE_DARK_FRACTION = float(value("IMAGE_DARK_FRACTION", "0.35"))
+IMAGE_BRIGHT_FRACTION = float(value("IMAGE_BRIGHT_FRACTION", "0.35"))
+IMAGE_TTL_SECONDS = int(value("IMAGE_TTL_SECONDS", "86400"))
+if (min(IMAGE_MAX_BYTES, IMAGE_MAX_PIXELS, IMAGE_MAX_SIDE, IMAGE_MIN_SIDE,
+        IMAGE_MIN_CROP_SIDE, IMAGE_TTL_SECONDS) <= 0 or IMAGE_BLUR_THRESHOLD < 0
+        or not 0 <= IMAGE_DARK_FRACTION <= 1 or not 0 <= IMAGE_BRIGHT_FRACTION <= 1):
+    raise ImproperlyConfigured("Invalid image acquisition limits or quality thresholds.")
 try:
     MAX_REQUEST_BYTES = int(value("MAX_REQUEST_BYTES", str(2 * 1024 * 1024)))
     if MAX_REQUEST_BYTES <= 0:

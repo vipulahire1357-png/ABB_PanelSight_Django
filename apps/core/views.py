@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, connection
 from django.http import HttpResponse, JsonResponse
@@ -24,7 +25,12 @@ def page_view(page):
     @require_GET
     @require_capability(page["name"])
     def view(request):
-        return render(request, "core/workspace.html", {"page": page})
+        action = "Prepare reference image" if page["name"] == "setup" else "Prepare device image"
+        return render(request, "core/workspace.html", {
+            "page": page, "acquisition_action": action,
+            "image_max_bytes": settings.IMAGE_MAX_BYTES,
+            "image_min_crop": settings.IMAGE_MIN_CROP_SIDE,
+        })
     return view
 
 
@@ -44,6 +50,8 @@ def ready(request):
             cursor.fetchone()
             cursor.execute("SELECT 1 FROM django_session LIMIT 1")
             cursor.fetchone()
+            cursor.execute("SELECT 1 FROM acquisitions_acquisition LIMIT 1")
+            cursor.fetchone()
     except DatabaseError:
         return JsonResponse({"status": "not_ready"}, status=503)
     return JsonResponse({"status": "ready"})
@@ -56,6 +64,8 @@ def error_page(request, status):
 
 
 def bad_request(request, exception=None):
+    if request.path_info.startswith("/image-acquisitions/"):
+        return JsonResponse({"error": "Invalid or oversized image request."}, status=400)
     return error_page(request, 400)
 
 
@@ -72,4 +82,7 @@ def server_error(request):
 
 
 def csrf_failure(request, reason=""):
+    if request.path_info.startswith("/image-acquisitions/"):
+        return JsonResponse({"error": "CSRF validation failed. Reload the page and try again."},
+                            status=403)
     return forbidden(request)
