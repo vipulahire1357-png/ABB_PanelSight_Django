@@ -507,6 +507,22 @@ def test_http_owner_scope_csrf_and_refresh(panel_data, client):
     assert client.get(progress).status_code == 403
 
 
+def test_resume_panel_worker_requires_owner_and_preserves_attempts(panel_data, client, monkeypatch):
+    admin, inspector, _, _, _ = panel_data
+    workspace, _ = prepared_panel(panel_data)
+    panel = submit_panel(inspector, workspace.id, revision=workspace.revision)
+    wakes = []
+    monkeypatch.setattr("apps.inspections.views.local_worker_available", lambda: True)
+    monkeypatch.setattr("apps.inspections.views.wake_local_worker", lambda: wakes.append(True))
+    url = reverse("panel_resume", args=[panel.id])
+    client.force_login(admin)
+    assert client.post(url).status_code == 403
+    client.force_login(inspector)
+    assert client.post(url).status_code == 302
+    assert wakes == [True]
+    assert sum(d.attempts.count() for d in panel.devices.all()) == 2
+
+
 def test_workspace_renders_shared_acquisition_limits(panel_data, client, settings):
     _, inspector, project, _, _ = panel_data
     workspace = workspace_for(inspector, project)

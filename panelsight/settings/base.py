@@ -1,13 +1,12 @@
 from django.core.exceptions import ImproperlyConfigured
 
-from .environment import BASE_DIR, items, path, value
+from .environment import BASE_DIR, boolean, items, path, value
 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "django.contrib.staticfiles",
     "apps.accounts",
     "apps.acquisitions",
     "apps.core",
@@ -16,6 +15,7 @@ INSTALLED_APPS = [
     "apps.inspections",
     "apps.results",
     "apps.history",
+    "django.contrib.staticfiles",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -66,8 +66,16 @@ STATIC_ROOT = BASE_DIR / "static-collected"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_ROOT = path("MEDIA_ROOT", ".local/media")
 EVIDENCE_ROOT = path("EVIDENCE_ROOT", ".local/evidence")
-REFERENCE_LIVE_ENABLED = value("REFERENCE_LIVE_ENABLED", "false").lower() == "true"
-INSPECTION_LIVE_ENABLED = value("INSPECTION_LIVE_ENABLED", "false").lower() == "true"
+def live_workflow_enabled(name, *, auto=False):
+    configured = value(name, "auto").lower()
+    if configured in {"", "auto"}:
+        return auto
+    return boolean(name)
+
+
+REFERENCE_LIVE_ENABLED = live_workflow_enabled("REFERENCE_LIVE_ENABLED")
+INSPECTION_LIVE_ENABLED = live_workflow_enabled("INSPECTION_LIVE_ENABLED")
+LOCAL_INFERENCE_AUTOSTART = False
 # Private storage has no public URL or URL patterns.
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 SESSION_COOKIE_HTTPONLY = True

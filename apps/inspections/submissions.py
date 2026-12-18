@@ -47,6 +47,8 @@ def inspection_live_config():
 
 
 def submit_panel(user, workspace_id, *, revision):
+    from apps.inspections.local_worker import wake_local_worker
+
     user = require_operator(user)
     workspace = owned_workspace(user, workspace_id)
     existing = PanelInspection.objects.filter(workspace=workspace).first()
@@ -113,6 +115,7 @@ def submit_panel(user, workspace_id, *, revision):
         workspace.revision += 1
         workspace.save(update_fields=["state", "revision", "updated_at"])
         audit(user, "panel.submitted", panel.id, workspace_id=str(workspace.id), devices=len(staged))
+        transaction.on_commit(wake_local_worker)
         return panel
 
 

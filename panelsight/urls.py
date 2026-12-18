@@ -37,6 +37,7 @@ urlpatterns = [
          name="panel_prepared_image"),
     path("inspection/panels/<uuid:panel_id>/", inspection_views.panel_progress, name="panel_progress"),
     path("inspection/panels/<uuid:panel_id>/status/", inspection_views.panel_status, name="panel_status"),
+    path("inspection/panels/<uuid:panel_id>/resume/", inspection_views.panel_resume, name="panel_resume"),
     path("inspection/panels/<uuid:panel_id>/devices/<uuid:device_id>/retry/", inspection_views.panel_retry,
          name="panel_retry"),
     path("inspection-results/", views.page_views["results"], name="results"),

@@ -60,7 +60,7 @@
       <p>Administrator · <strong>{{ user.get_username }}</strong></p>
       <label>Description <textarea name="description" maxlength="2000" rows="2"></textarea></label>
       {% include "components/image_acquisition.html" with page=page acquisition_action="Confirm crop" %}
-      {% if not live_enabled %}<p class="notice">Live generation is disabled. An operator must enable approved ABBY access.</p>{% endif %}
+      {% if not live_enabled %}<p class="notice" role="status">{{ generation_message }}</p>{% endif %}
       <button class="button button-primary" type="submit" data-generate data-enabled="{% if live_enabled %}1{% else %}0{% endif %}" disabled>Generate Golden Reference</button>
     </form>
     {% if devices %}

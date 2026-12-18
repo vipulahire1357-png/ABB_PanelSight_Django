@@ -6,11 +6,12 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.paginator import Paginator
-from django.db import DatabaseError
+from django.db import DatabaseError, transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.inspections.local_worker import local_worker_available, wake_local_worker
 from apps.projects.models import ConfiguredDevice
 from apps.projects.services import (
     active_devices,
@@ -99,17 +100,22 @@ def optional_uuid(value):
         return None
 
 
-def generation_available():
+def generation_status():
     try:
         live_config()
-        return True
-    except ValidationError:
-        return False
+        return True, ""
+    except ValidationError as exc:
+        return False, " ".join(exc.messages)
+
+
+def generation_available():
+    return generation_status()[0]
 
 
 @admin_view
 @require_GET
 def setup(request):
+    live_enabled, generation_message = generation_status()
     projects = active_projects()
     selected = optional_uuid(request.GET.get("project"))
     project = projects.filter(pk=selected).first() if selected else None
@@ -153,7 +159,8 @@ def setup(request):
         "creation_key": uuid.uuid4(),
         "drafts": Draft.objects.filter(owner=request.user).exclude(state=Draft.State.DISCARDED).select_related(
             "project", "device")[:20],
-        "live_enabled": generation_available(), "image_max_bytes": settings.IMAGE_MAX_BYTES,
+        "live_enabled": live_enabled, "generation_message": generation_message,
+        "image_max_bytes": settings.IMAGE_MAX_BYTES,
         "image_min_crop": settings.IMAGE_MIN_CROP_SIDE,
     })
 
@@ -220,6 +227,7 @@ def draft_detail(request, draft_id):
     return render(request, "references/draft.html", {
         "draft": draft, "result": result, "resolutions": resolutions,
         "review_data": draft.review, "live_enabled": generation_available(),
+        "local_worker_available": local_worker_available(),
     })
 
 
@@ -266,6 +274,14 @@ def draft_action(request, draft_id):
         queue_generation(request.user, draft_id, revision, acknowledge_unknown=request.POST.get("reconciled") == "yes",
                          reconciliation_note=request.POST.get("reconciliation_note", ""))
         messages.success(request, "Generation queued.")
+    elif operation == "resume":
+        draft = owned_draft(request.user, draft_id)
+        live_config()
+        if (not local_worker_available() or draft.revision != revision
+                or draft.state not in {Draft.State.QUEUED, Draft.State.PROCESSING}):
+            raise ValidationError("Reload the draft before resuming the local worker.")
+        transaction.on_commit(wake_local_worker)
+        messages.success(request, "Local worker resumed. Existing attempts are preserved.")
     elif operation == "approve":
         approve_review(request.user, draft_id, revision, confirmed=request.POST.get("confirm") == "yes")
         messages.success(request, "Review confirmed. The reference is ready to submit.")

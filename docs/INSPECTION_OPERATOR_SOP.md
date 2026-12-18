@@ -48,11 +48,11 @@ From the repository root, start the web application
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ~~~
 
-After approval, set `PANELSIGHT_INSPECTION_LIVE_ENABLED=true` in the web and
-worker environments before starting them. Set
-`PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both if reference generation is
-also needed. Supply the same approved credentials and storage settings.
-In a second PowerShell window start the worker
+For local development, paste the approved ABBY key into `.env` and leave the live
+workflow flags at `auto` or absent. Start `runserver` normally. The shared worker
+starts when an operator submits work. Use **Resume local worker** after an
+interrupted session. For separately managed deployments, enable the required
+workflows in both environments and start one worker
 
 ~~~powershell
 .\.venv\Scripts\python.exe manage.py process_inference_jobs --status

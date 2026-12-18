@@ -21,6 +21,10 @@
       <p data-counts>Queued {{ counts.queued }} · Processing {{ counts.processing }} · Perception completed {{ counts.completed }} ·
         Attention {{ counts.attention }} · Technical errors {{ counts.errors }}</p>
       <p>Perception status describes image processing only.</p>
+      {% if local_worker_available and live_enabled %}{% if panel.state == "queued" or panel.state == "processing" %}
+      <form method="post" action="{% url 'panel_resume' panel.id %}">
+        {% csrf_token %}<button class="button button-secondary" type="submit">Resume local worker</button>
+      </form>{% endif %}{% endif %}
     </div>
   </section>
   <section class="card setup-card"><div class="card-header">Device processing</div>

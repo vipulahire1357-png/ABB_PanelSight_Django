@@ -41,12 +41,12 @@ Device settings allow deactivation and mandatory-status changes.
 
 ## Deployment and worker
 
-Use a protected evidence root and the same SQLite database, configuration and host
-for web and worker. Live generation defaults to disabled. Configure the ABBY key
-through the approved secret store. For a local session, follow the secure prompt
-procedure in [ABBY configuration](ABBY_CONFIGURATION.md). Set
-`PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both approved processes only after
-authorization. Start one worker.
+Use a protected evidence root and database. For local development, obtain approval
+for ABBY image transfer and cost, then paste the key into
+`PANELSIGHT_ABBY_API_KEY` in `.env`. Leave the reference flag at `auto` or absent.
+The shared worker starts when an operator queues a generation. Resume interrupted
+queued work using **Resume local worker**. Production uses a separately managed
+worker and explicit workflow flags.
 
 ~~~powershell
 .\.venv\Scripts\python.exe manage.py check
@@ -56,7 +56,7 @@ authorization. Start one worker.
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ~~~
 
-In a second PowerShell window with the same configuration
+For separately managed workers with the same configuration
 
 ~~~powershell
 .\.venv\Scripts\python.exe manage.py process_reference_jobs --status
@@ -65,6 +65,6 @@ In a second PowerShell window with the same configuration
 .\.venv\Scripts\python.exe manage.py process_reference_jobs --once
 ~~~
 
-The worker processes one draft at a time. Configured targeted verification may make
+The worker uses the configured concurrency limits. Configured targeted verification may make
 additional paid calls and is disabled by default. Stop with Ctrl+C. A process
 interruption after dispatch leaves an unknown outcome for reconciliation.

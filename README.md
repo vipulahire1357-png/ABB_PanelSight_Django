@@ -71,14 +71,21 @@ The default expiry is 24 hours. Inspection Setup promotes verified files into pr
 
 Sign in as ADMIN, create a project and configure its devices. Select a device, prepare a crop, and explicitly generate a reference. Review and correct the observations, confirm physical row expectations, then approve and submit. Submitted versions are immutable. Creating a new version starts a new review draft.
 
-Live generation is disabled by default. Obtain approval for ABBY image transfer and cost, configure the key securely, and enable `PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both the web and worker environments. Run one worker on the same host and private evidence root as Django.
+For local development, obtain approval for ABBY image transfer and cost, then
+paste the approved key into the `PANELSIGHT_ABBY_API_KEY` entry in `.env`.
+Keep both live workflow flags at `auto`, or leave them absent. Start the server
+with the usual command. The shared worker starts after an operator queues work.
+Startup and page refresh do not request inference.
 
 ~~~powershell
 .\.venv\Scripts\python.exe manage.py migrate --noinput
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
-# In a second PowerShell window with the same approved configuration
-.\.venv\Scripts\python.exe manage.py process_reference_jobs
 ~~~
+
+After an interrupted server session, use **Resume local worker** on a queued or
+processing draft or panel. Unknown outcomes require gateway reconciliation before
+another paid request. Explicit `false` flags disable a workflow. Production
+deployments use explicit enablement and a separately managed worker.
 
 See the [Inspection Setup SOP](docs/INSPECTION_SETUP_SOP.md), [Golden Reference contract](docs/GOLDEN_REFERENCE_CONTRACT.md) and [evidence storage guide](docs/EVIDENCE_STORAGE.md). The worker supports `--status` and `--once`. Review unknown outcomes with the gateway owner before authorizing another request.
 
@@ -105,11 +112,9 @@ crops and submit the panel after all mandatory devices are ready. Submission pin
 the verified reference versions. The progress page tracks perception and supports
 individual retries. Quality decisions remain a future phase.
 
-Live panel inference defaults to disabled. After approval for ABBY image transfer
-and cost, configure credentials securely and set
-`PANELSIGHT_INSPECTION_LIVE_ENABLED=true` in the web and worker environments.
-Set `PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both if reference generation is
-also required. Run one unified worker on the same host and evidence root
+Local development uses the same key and server command for panel inspection.
+For a separately managed worker, enable the required workflows in both process
+environments and run one worker on the same host and evidence root
 
 ~~~powershell
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000

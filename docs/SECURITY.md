@@ -28,7 +28,9 @@ Inspection Setup rechecks the current ADMIN role and draft ownership. Reference
 evidence is privately stored with database-recorded manifests. Restrict the evidence
 root with NTFS ACLs or equivalent controls. The single-host worker lock, durable
 attempt state and explicit reconciliation protect against accidental repeated requests.
-Live reference generation is disabled by default.
+Development enables live workflows when an approved ABBY key is configured and
+the workflow flag is `auto`. Requests require explicit operator submission.
+Production defaults to disabled and requires explicit enablement.
 
 ## Operations
 

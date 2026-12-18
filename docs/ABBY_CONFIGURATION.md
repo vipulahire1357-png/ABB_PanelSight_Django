@@ -4,6 +4,13 @@
 
 The Django settings read the existing `PANELSIGHT_` environment. ABBY is the default provider. Startup, migrations, health checks and offline tests require no API key and make no provider requests.
 
+In development, the default `auto` workflow flags enable reference generation
+and panel inspection when `PANELSIGHT_ABBY_API_KEY` is configured. Paste the
+approved key into `.env` and restart `runserver`. The local worker starts when
+an operator explicitly queues work. Use **Resume local worker** for interrupted
+queued or processing work. Explicit `false` flags disable the corresponding
+workflow. Production and testing do not enable workflows through `auto`.
+
 | Variable | Default |
 | --- | --- |
 | `PANELSIGHT_INFERENCE_PROVIDER` | `abby` |

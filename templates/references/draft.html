@@ -14,6 +14,11 @@
   <div class="card-header">Generation status · {{ draft.get_state_display }}</div>
   <div class="setup-form"><p>Draft {{ draft.id }} · Revision {{ draft.revision }}</p>
   {% if draft.state == "queued" or draft.state == "processing" %}<p role="status">The worker will update this page when processing finishes. Refreshing never requests inference.</p>{% endif %}
+  {% if local_worker_available and live_enabled %}{% if draft.state == "queued" or draft.state == "processing" %}
+  <form method="post" action="{% url 'draft_action' draft.id %}" class="inline-form">
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="operation" value="resume">
+    <button class="button button-secondary" type="submit">Resume local worker</button>
+  </form>{% endif %}{% endif %}
   {% if draft.state == "unknown" %}<p class="notice">The gateway outcome is unknown. Reconcile the request with the gateway owner before authorizing another request.</p>{% endif %}
   {% if draft.state == "promoting" or draft.state == "submitting" %}<p class="notice">Publication is in progress. Contact the operator if this state persists.</p>{% endif %}
   <ul>{% for a in draft.attempts.all %}<li>Attempt {{ a.sequence }} · {{ a.id }} · {{ a.get_state_display }} {{ a.error_code }}</li>{% endfor %}</ul>

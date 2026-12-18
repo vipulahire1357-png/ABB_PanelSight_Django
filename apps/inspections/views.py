@@ -7,7 +7,7 @@ from functools import wraps
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.db import DatabaseError
+from django.db import DatabaseError, transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -19,6 +19,7 @@ from common.private_evidence.storage import EvidenceError, read_file
 from common.security.permissions import require_capability
 
 from .jobs import retry_device
+from .local_worker import local_worker_available, wake_local_worker
 from .models import DeviceInspection, PanelWorkspace, PreparedDevice
 from .submissions import inspection_live_config, owned_panel, submit_panel
 from .workspaces import (
@@ -181,6 +182,7 @@ def panel_progress(request, panel_id):
     devices, counts = progress_data(panel)
     return render(request, "inspections/progress.html", {
         "panel": panel, "devices": devices, "counts": counts, "live_enabled": live_available(),
+        "local_worker_available": local_worker_available(),
     })
 
 
@@ -191,6 +193,21 @@ def panel_status(request, panel_id):
     devices, counts = progress_data(panel)
     return JsonResponse({"state": panel.state, "counts": counts,
                          "devices": [{"id": str(d.id), "state": d.state} for d in devices]})
+
+
+@require_capability("inspection")
+@require_POST
+def panel_resume(request, panel_id):
+    panel = owned_panel(request.user, panel_id)
+    try:
+        inspection_live_config()
+        if not local_worker_available() or panel.state not in {panel.State.QUEUED, panel.State.PROCESSING}:
+            raise ValidationError("The local worker cannot be resumed for this panel.")
+        transaction.on_commit(wake_local_worker)
+        messages.success(request, "Local worker resumed. Existing attempts are preserved.")
+    except ValidationError as exc:
+        messages.error(request, error_message(exc))
+    return redirect("panel_progress", panel_id=panel.id)
 
 
 @json_action

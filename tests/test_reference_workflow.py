@@ -1,6 +1,7 @@
 import asyncio
 import copy
 import json
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
@@ -427,6 +428,83 @@ def test_http_admin_workflow_and_refresh(accounts, private, client):
     assert "no-store" in image["Cache-Control"]
     assert client.get(reverse("setup")).status_code == 200
     assert client.get(reverse("inspection")).status_code == 200
+    assert draft.attempts.count() == 1
+
+
+def test_setup_explains_live_generation_gate(setup_data, settings, client):
+    admin, _, _, _ = setup_data
+    client.force_login(admin)
+    settings.REFERENCE_LIVE_ENABLED = False
+    page = client.get(reverse("setup")).content.decode()
+    assert "PANELSIGHT_REFERENCE_LIVE_ENABLED=auto" in page
+    assert 'data-enabled="0"' in page
+
+    settings.REFERENCE_LIVE_ENABLED = True
+    settings.ABBY_CONFIG = {"base_url": "https://api.abby.abb.com", "api_key": "", "model": "test"}
+    page = client.get(reverse("setup")).content.decode()
+    assert "PANELSIGHT_ABBY_API_KEY" in page
+    assert 'data-enabled="0"' in page
+
+    settings.ABBY_CONFIG = {"base_url": "https://api.abby.abb.com", "api_key": "unit-test-only", "model": "test"}
+    page = client.get(reverse("setup")).content.decode()
+    assert 'data-enabled="1"' in page
+    assert "unit-test-only" not in page
+
+
+def test_local_server_worker_processes_explicit_generation(setup_data, settings, monkeypatch):
+    from apps.inspections import local_worker, worker
+
+    settings.LOCAL_INFERENCE_AUTOSTART = True
+    original = worker.run_unified
+    calls = []
+
+    def transport(request):
+        calls.append(request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(mock_response(None))},
+                                                     "finish_reason": "stop"}], "model": "test"})
+
+    def factory(config):
+        return InspectionEngine(config, provider=AbbyProvider(config.abby, transport=httpx.MockTransport(transport)))
+
+    async def run_mocked(config, **kwargs):
+        await original(config, **kwargs, engine_factory=factory)
+
+    monkeypatch.setattr(worker, "run_unified", run_mocked)
+    draft = draft_for(setup_data)
+    local_worker.enable_local_worker()
+    try:
+        assert not calls
+        queue_generation(setup_data[0], draft.id, draft.revision)
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            try:
+                draft.refresh_from_db()
+            except OperationalError:
+                time.sleep(0.05)
+                continue
+            if draft.state not in {Draft.State.QUEUED, Draft.State.PROCESSING}:
+                break
+            time.sleep(0.05)
+        assert draft.state == Draft.State.REVIEW
+        assert len(calls) == 1
+    finally:
+        local_worker.stop_local_worker()
+
+
+def test_resume_preserves_queued_reference_attempt(setup_data, accounts, client, monkeypatch):
+    draft = draft_for(setup_data)
+    queue_generation(setup_data[0], draft.id, draft.revision)
+    draft.refresh_from_db()
+    wakes = []
+    monkeypatch.setattr("apps.references.views.local_worker_available", lambda: True)
+    monkeypatch.setattr("apps.references.views.wake_local_worker", lambda: wakes.append(True))
+    url = reverse("draft_action", args=[draft.id])
+    data = {"operation": "resume", "revision": draft.revision}
+    client.force_login(accounts["inspector"])
+    assert client.post(url, data).status_code == 403
+    client.force_login(setup_data[0])
+    assert client.post(url, data).status_code == 302
+    assert wakes == [True]
     assert draft.attempts.count() == 1
 
 

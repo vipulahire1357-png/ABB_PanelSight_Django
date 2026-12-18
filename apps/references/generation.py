@@ -43,14 +43,21 @@ class Conflict(ValueError):
 
 def live_config():
     if not settings.REFERENCE_LIVE_ENABLED:
-        raise ValidationError("Live reference generation is disabled by the deployment.")
+        raise ValidationError(
+            "Live generation is disabled. For local development, paste the approved key into "
+            "PANELSIGHT_ABBY_API_KEY in .env and restart runserver. If explicitly disabled, set "
+            "PANELSIGHT_REFERENCE_LIVE_ENABLED=auto."
+        )
     try:
         config = config_from_django_settings(settings)
         if config.provider != "abby":
             raise ValueError
         config.abby.require_api_key()
     except (EngineError, ValueError):
-        raise ValidationError("Approved ABBY configuration and credentials are required.") from None
+        raise ValidationError(
+            "Approved ABBY configuration and credentials are required. Configure PANELSIGHT_ABBY_API_KEY "
+            "securely on the server and check the gateway settings, then restart the server."
+        ) from None
     return config
 
 
@@ -120,6 +127,8 @@ def create_draft(user, *, project_id, device_id, acquisition_id, description, cr
 
 
 def queue_generation(user, draft_id, revision, *, acknowledge_unknown=False, reconciliation_note=""):
+    from apps.inspections.local_worker import wake_local_worker
+
     user = require_admin(user)
     live_config()
     with transaction.atomic():
@@ -143,6 +152,7 @@ def queue_generation(user, draft_id, revision, *, acknowledge_unknown=False, rec
         audit(user, "generation.queued", draft.id, attempt_id=str(attempt.id),
               reconciled_attempt_id=str(previous.id) if previous else None,
               reconciliation_note=reconciliation_note.strip() if was_unknown else "")
+        transaction.on_commit(wake_local_worker)
         return attempt
 
 

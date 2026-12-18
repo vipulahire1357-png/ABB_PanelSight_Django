@@ -134,6 +134,8 @@ def recover_device_processing():
 
 
 def retry_device(user, panel_id, device_id, attempt_id, *, acknowledge_unknown=False, reconciliation_note=""):
+    from apps.inspections.local_worker import wake_local_worker
+
     user = require_operator(user)
     panel = owned_panel(user, panel_id)
     inspection_live_config()
@@ -159,4 +161,5 @@ def retry_device(user, panel_id, device_id, attempt_id, *, acknowledge_unknown=F
         device.save(update_fields=["current_attempt", "state"])
         refresh_panel(panel.id)
         audit(user, "panel.perception_retried", device.id, attempt_id=str(attempt.id), previous=str(previous))
+        transaction.on_commit(wake_local_worker)
         return attempt
