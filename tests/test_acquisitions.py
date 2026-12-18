@@ -137,6 +137,9 @@ def test_limits_are_scoped_to_authorized_upload(client, accounts, private_media,
 
 
 def test_csrf_and_shared_component(client, accounts, private_media):
+    from apps.projects.services import create_project
+
+    create_project(accounts["admin"], "Setup component test")
     for role, pages in (("admin", ["setup", "inspection"]), ("inspector", ["inspection"])):
         client.force_login(accounts[role])
         for page in pages:

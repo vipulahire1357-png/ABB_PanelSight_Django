@@ -17,15 +17,15 @@ The application runs as one Django deployment using templates, CSS and vanilla J
 | `apps.acquisitions` | Owner-scoped temporary image acquisition records |
 | `apps.core` | Workspace navigation, placeholder pages and health endpoints |
 | `common.security` | Central capability policy, private responses and log redaction |
-| `apps.projects` | Reserved for future project and device boundaries |
-| `apps.references` | Reserved for future Golden Reference management |
+| `apps.projects` | Project and configured-device lifecycle and selection |
+| `apps.references` | Reference drafts, generation queue, review, publication and evidence recovery |
 | `apps.inspections` | Authorized engine adapter and private operator test command |
 | `inspection_engine` | Standalone perception, verification, provider transport and annotations |
 | `apps.results` | Reserved for future results and review |
 | `apps.history` | Reserved for future administrative history |
 | `backend` | Terminal entry points for account provisioning and management |
 
-The reserved modules contain no business models or workflows. Templates share a shell and reusable components. Static assets are local and require no frontend build step.
+Templates share a shell and reusable components. Static assets are local and require no frontend build step. Results and history remain placeholders.
 
 ## Authorization
 
@@ -47,7 +47,7 @@ The Common Inspection Engine accepts a verified Phase 2 crop and returns validat
 
 The future Comparison and Decision Engine will accept validated observations, a versioned Golden Reference and an explicit decision policy. It will return traceable differences and proposed dispositions for authorized review.
 
-Future orchestration will own durable state transitions, evidence retention and cross-process idempotency. The current test command stores private, removable artifacts. The provider client permits only the configured ABBY gateway. See the [optimization strategy](INFERENCE_OPTIMIZATION_STRATEGY.md) and [ABBY configuration](ABBY_CONFIGURATION.md).
+Inspection Setup owns durable draft transitions and private evidence promotion. The generation worker and live operator command share a single-host admission lock. See the [evidence guide](EVIDENCE_STORAGE.md), [reference contract](GOLDEN_REFERENCE_CONTRACT.md), [optimization strategy](INFERENCE_OPTIMIZATION_STRATEGY.md) and [ABBY configuration](ABBY_CONFIGURATION.md).
 
 ## Operational boundaries
 

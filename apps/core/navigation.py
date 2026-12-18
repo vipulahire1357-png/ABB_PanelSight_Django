@@ -24,7 +24,8 @@ def navigation(request):
     return {
         "application_role": role_for(user),
         "navigation_items": [
-            {**page, "active": page["name"] == current}
+            {**page, "active": page["name"] == current or (
+                page["name"] == "setup" and current in {"reference_draft", "reference_detail"})}
             for page in PAGES if permitted(user, page["name"])
         ],
     }

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Inspection Setup · ABB PanelSight{% endblock %}
+{% block breadcrumb %}Inspection Setup{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/image_acquisition.css' %}">
+<link rel="stylesheet" href="{% static 'css/reference_setup.css' %}">
+<script src="{% static 'js/image_acquisition.js' %}" defer></script>
+<script src="{% static 'js/reference_setup.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Panel workspace</div><h1>Inspection Setup</h1>
+<p>Configure projects and devices, then review and submit Golden References.</p></div>
+<section class="card setup-card">
+  <div class="card-header">Create Project</div>
+  <form method="post" action="{% url 'project_create' %}" class="setup-form">
+    {% csrf_token %}
+    <label>Project Name <input name="name" maxlength="120" required></label>
+    <label>Description <textarea name="description" maxlength="2000" rows="2"></textarea></label>
+    <button class="button button-primary" type="submit">Create Project</button>
+  </form>
+  {% if project %}
+  <div class="setup-subsection">
+    <form method="get" class="setup-form compact-form">
+      <label>Active project <select name="project" data-auto-submit>
+        {% for p in projects %}<option value="{{ p.id }}"{% if p.id == project.id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select></label>
+      <button class="button button-secondary" type="submit">Select project</button>
+    </form>
+    <form method="post" action="{% url 'project_state' project.id %}" class="inline-form" data-confirm="Archive this project? References and evidence will be retained.">
+      {% csrf_token %}<input type="hidden" name="active" value="0">
+      <label class="check"><input type="checkbox" name="confirm" value="yes" required> Confirm archival</label>
+      <button class="button button-secondary" type="submit">Archive Project</button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+<section class="card setup-card">
+  <div class="card-header">Create Golden Reference</div>
+  {% if project %}
+  <div class="setup-form">
+    <p><strong>Project</strong> · {{ project.name }}</p>
+    <form method="post" action="{% url 'device_create' %}" class="setup-form setup-subsection">
+      {% csrf_token %}<input type="hidden" name="project" value="{{ project.id }}">
+      <strong>Configure a new device</strong>
+      <label>Device Name <input name="name" maxlength="120" placeholder="e.g. VMR-1" required></label>
+      <label>Description <input name="description" maxlength="2000"></label>
+      <label class="check"><input type="checkbox" name="mandatory" checked> Mandatory for future panel inspection</label>
+      <button class="button button-secondary" type="submit">Create Device</button>
+    </form>
+    <form id="generate-reference" method="post" action="{% url 'reference_generate' %}" class="setup-form">
+      {% csrf_token %}
+      <input type="hidden" name="project" value="{{ project.id }}">
+      <input type="hidden" name="creation_key" value="{{ creation_key }}">
+      <input type="hidden" name="acquisition" data-acquisition-id required>
+      <label>Device Name <select name="device" required>
+        <option value="">Select a configured device</option>
+        {% for d in selectable_devices %}<option value="{{ d.id }}"{% if d.id == selected_device %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select></label>
+      <p>Administrator · <strong>{{ user.get_username }}</strong></p>
+      <label>Description <textarea name="description" maxlength="2000" rows="2"></textarea></label>
+      {% include "components/image_acquisition.html" with page=page acquisition_action="Confirm crop" %}
+      {% if not live_enabled %}<p class="notice">Live generation is disabled. An operator must enable approved ABBY access.</p>{% endif %}
+      <button class="button button-primary" type="submit" data-generate data-enabled="{% if live_enabled %}1{% else %}0{% endif %}" disabled>Generate Golden Reference</button>
+    </form>
+    {% if devices %}
+    <details class="setup-subsection"><summary>Manage configured devices</summary>
+      {% for d in devices %}
+      <form method="post" action="{% url 'device_state' d.id %}" class="inline-form">
+        {% csrf_token %}<strong>{{ d.name }}</strong><span>{% if d.active %}Active{% else %}Inactive{% endif %}</span>
+        <label>State <select name="active"><option value="1"{% if d.active %} selected{% endif %}>Active</option>
+          <option value="0"{% if not d.active %} selected{% endif %}>Inactive</option></select></label>
+        <label class="check"><input type="checkbox" name="mandatory"{% if d.mandatory %} checked{% endif %}> Mandatory</label>
+        <button class="button button-secondary" type="submit">Save device settings</button>
+      </form>
+      {% endfor %}
+    </details>
+    {% endif %}
+  </div>
+  {% else %}<p class="setup-form">Create an active project to configure a reference.</p>{% endif %}
+</section>
+{% if drafts %}
+<section class="card setup-card"><div class="card-header">Your generation drafts</div>
+  <ul class="setup-list">{% for d in drafts %}<li><a href="{% url 'reference_draft' d.id %}">{{ d.project.name }} / {{ d.device.name }}</a>
+  <span class="status-badge">{{ d.get_state_display }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<section class="card setup-card">
+  <div class="card-header">Submitted Golden References</div>
+  <form method="get" class="setup-form filter-form">
+    <label>Project <select name="filter_project"><option value="">All projects</option>
+    {% for p in all_projects %}<option value="{{ p.id }}"{% if p.id == filter_project %} selected{% endif %}>{{ p.name }}{% if not p.active %} · Archived{% endif %}</option>{% endfor %}</select></label>
+    <label>Device <select name="filter_device"><option value="">All devices</option>
+    {% for d in filter_devices %}<option value="{{ d.id }}"{% if d.id == filter_device %} selected{% endif %}>{{ d.project.name }} / {{ d.name }}</option>{% endfor %}</select></label>
+    <label>Search <input name="q" maxlength="120" value="{{ search }}"></label>
+    <label class="check"><input type="checkbox" name="historical" value="1"{% if historical %} checked{% endif %}> Include historical</label>
+    <label>Status <select name="status"><option value="">All statuses</option>
+      <option value="active"{% if status_filter == "active" %} selected{% endif %}>Active</option>
+      <option value="retired"{% if status_filter == "retired" %} selected{% endif %}>Retired</option></select></label>
+    <button class="button button-secondary" type="submit">Filter</button>
+  </form>
+  <div class="table-scroll"><table class="data-table"><thead><tr><th>Project</th><th>Device</th><th>Device ID</th>
+    <th>Version</th><th>Upper / Lower</th><th>Created by</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{% for r in references %}<tr><td>{{ r.project.name }}</td><td>{{ r.device_name }}</td><td>{{ r.device_id_text }}</td>
+    <td>{{ r.version }}</td><td>{{ r.upper_count }} / {{ r.lower_count }}</td><td>{{ r.submitted_by.get_username }}</td>
+    <td>{{ r.submitted_at|date:"Y-m-d H:i" }}</td><td>{{ r.get_state_display }}</td>
+    <td><a href="{% url 'reference_detail' r.id %}">View</a></td></tr>
+    {% empty %}<tr><td colspan="9">No matching submitted references.</td></tr>{% endfor %}</tbody></table></div>
+  {% if references.has_other_pages %}<div class="setup-form">
+    {% if references.has_previous %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ references.previous_page_number }}">Previous</a>{% endif %}
+    Page {{ references.number }} of {{ references.paginator.num_pages }}
+    {% if references.has_next %}<a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ references.next_page_number }}">Next</a>{% endif %}
+  </div>{% endif %}
+</section>
+{% if historical %}
+<section class="card setup-card"><div class="card-header">Archived projects</div>
+  {% for p in all_projects %}{% if not p.active %}
+  <form method="post" action="{% url 'project_state' p.id %}" class="inline-form setup-form">
+    {% csrf_token %}<input type="hidden" name="active" value="1"><strong>{{ p.name }}</strong>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> Confirm reactivation</label>
+    <button class="button button-secondary" type="submit">Reactivate</button>
+  </form>{% endif %}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -24,6 +24,12 @@ Django ORM queries and template autoescaping protect normal data access and rend
 
 Image upload routes have a separate authorized limit. A Django upload handler counts actual file bytes, and decoding checks format, dimensions, frame count and Pillow decompression limits. The application preserves original bytes and writes derivatives atomically without overwriting existing files. Image reads check owner, purpose, role, expiry and SHA-256. Schedule the expiry cleanup command and protect the private media root with OS access controls.
 
+Inspection Setup rechecks the current ADMIN role and draft ownership. Reference
+evidence is privately stored with database-recorded manifests. Restrict the evidence
+root with NTFS ACLs or equivalent controls. The single-host worker lock, durable
+attempt state and explicit reconciliation protect against accidental repeated requests.
+Live reference generation is disabled by default.
+
 ## Operations
 
 Restrict access to terminal commands, database files, backups, logs and private storage. Back up SQLite consistently using an approved procedure and test recovery. Use a production WSGI or ASGI server behind TLS. Run deployment checks with isolated or approved configuration before release.

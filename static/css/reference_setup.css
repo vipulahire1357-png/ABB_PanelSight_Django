@@ -1,0 +1,35 @@
+.setup-card { margin: 0 0 1.25rem; }
+.setup-form { display: grid; gap: .85rem; padding: 1.1rem; }
+.setup-form label, [data-review-editor] label { display: grid; gap: .35rem; font-weight: 600; }
+.setup-form input:not([type=checkbox]):not([type=hidden]), .setup-form select, .setup-form textarea,
+[data-review-editor] input, [data-review-editor] select, [data-review-editor] textarea {
+  width: 100%; box-sizing: border-box; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 4px; padding: .55rem .65rem; font: inherit;
+}
+.setup-form .check, .inline-form .check, .setup-form .check input, .inline-form .check input {
+  display: inline-flex; align-items: center; gap: .5rem; width: auto; font-weight: 500;
+}
+.setup-form > .button, [data-review-editor] > .button { justify-self: start; }
+.setup-subsection { border-top: 1px solid var(--border); padding: 1rem 1.1rem; }
+.setup-form .setup-subsection { padding: .85rem 0; }
+.inline-form, .filter-form, .compact-form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.inline-form { padding: .65rem 1.1rem; align-items: center; }
+.setup-form .inline-form { padding: 0; }
+.filter-form label, .compact-form label { min-width: 9rem; }
+.setup-list { padding: 0 1.25rem 1rem 2rem; }
+.setup-list li { margin: .5rem 0; }
+.table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+.data-table th, .data-table td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table th { font-size: .85rem; }
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.evidence-grid figure { margin: 0; }
+.evidence-grid img { width: 100%; max-height: 340px; object-fit: contain; border: 1px solid var(--border); }
+.evidence-grid figcaption { font-size: .85rem; margin-top: .3rem; }
+[data-review-canvas] { width: auto; max-width: 100%; height: auto; touch-action: none; border: 1px solid var(--border); }
+[data-review-fields] { display: grid; gap: .85rem; }
+[data-review-fields] fieldset { border: 1px solid var(--border); border-radius: 4px; display: grid; gap: .65rem; min-width: 0; }
+.review-observation { display: grid; gap: .5rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.box-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; max-width: 38rem; }
+.notice { padding: .75rem; border-left: 3px solid #d97706; }
+@media (max-width: 600px) { .box-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -24,7 +24,16 @@ The default uses the reference JSON object response mode. The engine independent
 
 Each engine lifecycle shares request, image and verification limits, a connection pool, a rate-limit cooldown and an in-flight deduplication table. Budgets count attempts. Operation deadlines include queue waits and provider time. Cancellation releases slots and cancels orphaned work. Retries are bounded and ambiguous outcomes are not retried by default.
 
-For a shared worker, keep one engine on one event loop. Multiple processes have independent limits and caches. Before deploying a paid workflow, add durable request identity, cross-process quota coordination and reconciliation of uncertain submissions.
+Inspection Setup uses a durable attempt UUID and one shared engine in a single-host
+worker. The worker and live operator command hold the same OS admission lock.
+Reanalysis bypasses cache reads. Automatic retries are disabled for reference
+generation. An interrupted or ambiguous attempt requires a recorded reconciliation
+before another request. The engine may use bounded targeted verification when
+explicitly enabled. It remains disabled by default.
+
+All participating processes must share the same private evidence root on one host.
+Independent hosts have independent locks and caches. A multi-host deployment needs
+distributed admission coordination and a shared quota policy.
 
 ## Offline evaluation
 

@@ -1,6 +1,6 @@
 # ABB PanelSight
 
-PanelSight provides a Django workspace for industrial electrical panel inspection. Phase 2 adds shared image upload, browser camera capture and precise crop preparation. Phase 3 adds the Common Inspection Engine for device ID and ferrule perception.
+PanelSight provides a Django workspace for industrial electrical panel inspection. Phase 4 adds administrator project and device configuration, durable Golden Reference generation, human review and versioned publication. The existing acquisition and perception modules remain shared.
 
 ## Windows installation
 
@@ -65,7 +65,22 @@ Images are temporary and private. Configure limits in `.env` using the values in
 .\.venv\Scripts\python.exe manage.py cleanup_acquisitions
 ```
 
-The default expiry is 24 hours. Prepared files must be promoted by a future authorized workflow before expiry if they need durable retention.
+The default expiry is 24 hours. Inspection Setup promotes verified files into private draft evidence before generation, so acquisition cleanup cannot invalidate accepted work.
+
+## Inspection Setup
+
+Sign in as ADMIN, create a project and configure its devices. Select a device, prepare a crop, and explicitly generate a reference. Review and correct the observations, confirm physical row expectations, then approve and submit. Submitted versions are immutable. Creating a new version starts a new review draft.
+
+Live generation is disabled by default. Obtain approval for ABBY image transfer and cost, configure the key securely, and enable `PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both the web and worker environments. Run one worker on the same host and private evidence root as Django.
+
+~~~powershell
+.\.venv\Scripts\python.exe manage.py migrate --noinput
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+# In a second PowerShell window with the same approved configuration
+.\.venv\Scripts\python.exe manage.py process_reference_jobs
+~~~
+
+See the [Inspection Setup SOP](docs/INSPECTION_SETUP_SOP.md), [Golden Reference contract](docs/GOLDEN_REFERENCE_CONTRACT.md) and [evidence storage guide](docs/EVIDENCE_STORAGE.md). The worker supports `--status` and `--once`. Review unknown outcomes with the gateway owner before authorizing another request.
 
 ## Inspection engine
 
@@ -95,6 +110,10 @@ Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a
 - [Inspection engine contract](docs/INSPECTION_ENGINE_CONTRACT.md)
 - [ABBY configuration](docs/ABBY_CONFIGURATION.md)
 - [Phase 3 implementation report](docs/PHASE_03_IMPLEMENTATION_REPORT.md)
+- [Phase 4 implementation report](docs/PHASE_04_IMPLEMENTATION_REPORT.md)
+- [Inspection Setup SOP](docs/INSPECTION_SETUP_SOP.md)
+- [Golden Reference contract](docs/GOLDEN_REFERENCE_CONTRACT.md)
+- [Evidence storage](docs/EVIDENCE_STORAGE.md)
 - [Phase 2 implementation report](docs/PHASE_02_IMPLEMENTATION_REPORT.md)
 - [Security](docs/SECURITY.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)

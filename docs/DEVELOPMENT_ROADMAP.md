@@ -12,12 +12,16 @@ Deliver shared image acquisition, private evidence storage, crop preparation and
 
 Integrate the Common Inspection Engine, authorized acquisition adapter, private operator test command and offline validation. Confirm gateway capabilities before live use.
 
+## Phase 4
+
+Deliver administrator project and device management, durable reference generation,
+review, versioned publication and private evidence recovery.
+
 ## Subsequent phases
 
-1. Define project, device and Golden Reference data contracts, lifecycle rules and authorization.
-2. Establish approved evidence retention, durable request identity and recovery for ambiguous provider outcomes. Evaluate accuracy and cost on representative approved images.
-3. Integrate the Comparison and Decision Engine with versioned references, traceable outcomes and authorized review.
-4. Introduce inspection orchestration, durable results and administrative history when their contracts and retention rules are approved.
-5. Validate operational security, accuracy, concurrency, cost and recovery before deployment.
+1. Integrate inspection orchestration with the active-device and verified reference contracts.
+2. Integrate deterministic comparison and authorized decision review.
+3. Introduce durable results and administrative history when their contracts are approved.
+4. Validate operational security, accuracy, concurrency, cost and recovery before deployment.
 
-Sequence and acceptance criteria for future phases require separate approval. Golden Reference persistence, comparison, verdicts and history remain future work.
+Sequence and acceptance criteria for future phases require separate approval.

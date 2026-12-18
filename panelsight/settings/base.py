@@ -66,6 +66,7 @@ STATIC_ROOT = BASE_DIR / "static-collected"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_ROOT = path("MEDIA_ROOT", ".local/media")
 EVIDENCE_ROOT = path("EVIDENCE_ROOT", ".local/evidence")
+REFERENCE_LIVE_ENABLED = value("REFERENCE_LIVE_ENABLED", "false").lower() == "true"
 # Private storage has no public URL or URL patterns.
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 SESSION_COOKIE_HTTPONLY = True

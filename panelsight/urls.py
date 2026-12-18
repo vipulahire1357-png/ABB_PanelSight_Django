@@ -3,12 +3,30 @@ from django.urls import path
 from apps.accounts.views import SignInView, SignOutView
 from apps.acquisitions import views as acquisition_views
 from apps.core import views
+from apps.references import views as reference_views
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("accounts/login/", SignInView.as_view(), name="login"),
     path("accounts/logout/", SignOutView.as_view(), name="logout"),
-    path("inspection-setup/", views.page_views["setup"], name="setup"),
+    path("inspection-setup/", reference_views.setup, name="setup"),
+    path("inspection-setup/projects/", reference_views.project_create, name="project_create"),
+    path("inspection-setup/projects/<uuid:project_id>/state/", reference_views.project_state, name="project_state"),
+    path("inspection-setup/devices/", reference_views.device_create, name="device_create"),
+    path("inspection-setup/devices/<uuid:device_id>/state/", reference_views.device_state, name="device_state"),
+    path("inspection-setup/generate/", reference_views.generate, name="reference_generate"),
+    path("inspection-setup/drafts/<uuid:draft_id>/", reference_views.draft_detail, name="reference_draft"),
+    path("inspection-setup/drafts/<uuid:draft_id>/status/", reference_views.draft_status, name="draft_status"),
+    path("inspection-setup/drafts/<uuid:draft_id>/review/", reference_views.review_save, name="review_save"),
+    path("inspection-setup/drafts/<uuid:draft_id>/action/", reference_views.draft_action, name="draft_action"),
+    path("inspection-setup/drafts/<uuid:draft_id>/image/<str:variant>/", reference_views.draft_image,
+         name="draft_image"),
+    path("inspection-setup/references/<uuid:reference_id>/", reference_views.reference_detail,
+         name="reference_detail"),
+    path("inspection-setup/references/<uuid:reference_id>/action/", reference_views.reference_action,
+         name="reference_action"),
+    path("inspection-setup/references/<uuid:reference_id>/image/<str:variant>/", reference_views.reference_image,
+         name="reference_image"),
     path("inspection/", views.page_views["inspection"], name="inspection"),
     path("inspection-results/", views.page_views["results"], name="results"),
     path("inspection-history/", views.page_views["history"], name="history"),

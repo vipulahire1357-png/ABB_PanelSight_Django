@@ -66,6 +66,11 @@ def build_engine_input(user, acquisition_id, *, purpose, options=None, request_i
         raise IntegrityFailure("Stored crop exceeds the configured byte limit.")
     if hashlib.sha256(png).hexdigest() != output.cropped_sha256:
         raise IntegrityFailure("Stored crop integrity check failed.")
+    return verified_engine_input(output, png, user=user, purpose=purpose, options=options,
+                                 request_id=request_id)
+
+
+def verified_engine_input(output, png, *, user, purpose, options=None, request_id=None):
     item_input = engine_input_from_acquisition(
         output, png, authorization_scope=f"user:{user.pk}:{purpose}",
         request_id=request_id, options=options or InferenceOptions(purpose=purpose),
@@ -87,17 +92,24 @@ def inspect_acquisition(user, acquisition_id, *, purpose, engine=None, options=N
     return InspectionArtifacts(result=result, annotated_png=engine.annotate(item, result))
 
 
-def _build_outside_transaction(user, acquisition_id, **kwargs):
+def _build_outside_transaction(user, acquisition_id, promoted_draft_id=None, **kwargs):
     if connection.in_atomic_block:
         raise RuntimeError("Inspection must run outside a database transaction.")
+    if promoted_draft_id is not None:
+        if kwargs["purpose"] != "golden_reference":
+            raise AcquisitionMissing("Acquisition not found.")
+        from apps.references.generation import promoted_engine_input
+
+        return promoted_engine_input(user, acquisition_id, promoted_draft_id, **kwargs)
     return build_engine_input(user, acquisition_id, **kwargs)
 
 
 async def inspect_acquisition_async(user, acquisition_id, *, purpose, engine, options=None,
-                                    request_id=None):
+                                    request_id=None, promoted_draft_id=None):
     """Use a started, shared engine in an asynchronous worker."""
     item = await sync_to_async(_build_outside_transaction, thread_sensitive=True)(
         user, acquisition_id, purpose=purpose, options=options, request_id=request_id,
+        promoted_draft_id=promoted_draft_id,
     )
     result = await engine.inspect(item)
     annotation = await asyncio.to_thread(engine.annotate, item, result)

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reference draft · ABB PanelSight{% endblock %}
+{% block breadcrumb %}Reference draft{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/reference_setup.css' %}">
+<script src="{% static 'js/reference_review.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Inspection Setup</div>
+<h1>{{ draft.project.name }} / {{ draft.device.name }}</h1>
+<p><a href="{% url 'setup' %}?project={{ draft.project_id }}">Back to Inspection Setup</a></p></div>
+<section class="card setup-card" data-draft-status="{% url 'draft_status' draft.id %}" data-state="{{ draft.state }}">
+  <div class="card-header">Generation status · {{ draft.get_state_display }}</div>
+  <div class="setup-form"><p>Draft {{ draft.id }} · Revision {{ draft.revision }}</p>
+  {% if draft.state == "queued" or draft.state == "processing" %}<p role="status">The worker will update this page when processing finishes. Refreshing never requests inference.</p>{% endif %}
+  {% if draft.state == "unknown" %}<p class="notice">The gateway outcome is unknown. Reconcile the request with the gateway owner before authorizing another request.</p>{% endif %}
+  {% if draft.state == "promoting" or draft.state == "submitting" %}<p class="notice">Publication is in progress. Contact the operator if this state persists.</p>{% endif %}
+  <ul>{% for a in draft.attempts.all %}<li>Attempt {{ a.sequence }} · {{ a.id }} · {{ a.get_state_display }} {{ a.error_code }}</li>{% endfor %}</ul>
+  {% if live_enabled %}{% if draft.state == "prepared" or draft.state == "error" or draft.state == "unknown" or draft.state == "review" or draft.state == "ready" %}
+  <form method="post" action="{% url 'draft_action' draft.id %}" class="inline-form">
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="operation" value="generate">
+    {% if draft.state == "unknown" %}<label class="check"><input type="checkbox" name="reconciled" value="yes" required> I reconciled the prior outcome and authorize a new paid request</label>{% endif %}
+    {% if draft.state == "unknown" %}<label>Reconciliation note <input name="reconciliation_note" minlength="3" maxlength="500" required></label>{% endif %}
+    <button class="button button-secondary" type="submit">{% if draft.state == "prepared" %}Generate{% else %}Request new analysis{% endif %}</button>
+  </form>{% endif %}{% endif %}
+  {% if draft.state == "prepared" or draft.state == "error" or draft.state == "unknown" or draft.state == "review" or draft.state == "ready" %}
+  <form method="post" action="{% url 'draft_action' draft.id %}" class="inline-form" data-confirm="Discard this draft? Evidence will be retained.">
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="operation" value="discard">
+    <button class="button button-secondary" type="submit">Discard draft</button>
+  </form>{% endif %}
+  </div>
+</section>
+{% if result %}
+<section class="card setup-card"><div class="card-header">Generated observations · {{ result.status.value }}</div>
+  <div class="setup-form">
+    <div class="evidence-grid">
+      <figure><img src="{% url 'draft_image' draft.id 'crop' %}" alt="Original device crop"><figcaption>Original crop</figcaption></figure>
+      <figure><img src="{% url 'draft_image' draft.id 'ai' %}" alt="Original AI annotation"><figcaption>Original AI annotation</figcaption></figure>
+      <figure><img src="{% url 'draft_image' draft.id 'review' %}" alt="Saved reviewed annotation"><figcaption>Saved review annotation</figcaption></figure>
+    </div>
+    {% if result.issues %}<h3>Validation issues</h3><ul>{% for issue in result.issues %}<li>{{ issue.severity.value }} · {{ issue.code }} · {{ issue.message }}</li>{% endfor %}</ul>{% endif %}
+    <p>Device ID status · {% if result.device and result.device.device_id %}{{ result.device.device_id.status.value }}{% else %}Not detected{% endif %}</p>
+    <ul>{% for f in result.ferrules.upper %}<li>{{ f.observation_id }} · Upper · {{ f.status.value }}</li>{% endfor %}
+    {% for f in result.ferrules.lower %}<li>{{ f.observation_id }} · Lower · {{ f.status.value }}</li>{% endfor %}
+    {% for f in result.ferrules.unassigned %}<li>{{ f.observation_id }} · Unassigned · {{ f.status.value }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% if draft.state == "review" or draft.state == "ready" %}
+<section class="card setup-card"><div class="card-header">Review and correct</div>
+  <div class="setup-form" data-review-editor data-save-url="{% url 'review_save' draft.id %}"
+       data-crop-url="{% url 'draft_image' draft.id 'crop' %}" data-revision="{{ draft.revision }}">
+    {% csrf_token %}
+    {{ review_data|json_script:"review-data" }}{{ resolutions|json_script:"review-resolutions" }}
+    <p>Select an observation to highlight it. Drag on the crop to replace its box or enter pixel coordinates below.</p>
+    <canvas data-review-canvas aria-label="Editable observation boxes"></canvas>
+    <div data-review-fields></div>
+    <label>Correction reason <textarea data-reason maxlength="500" rows="2" placeholder="Explain the changes"></textarea></label>
+    <button class="button button-secondary" type="button" data-save-review>Save corrections</button>
+    <p data-review-message role="status" aria-live="polite"></p>
+  </div>
+</section>
+<section class="card setup-card"><div class="card-header">Confirm and submit</div><div class="setup-form">
+  {% if draft.state == "review" %}
+  <form method="post" action="{% url 'draft_action' draft.id %}" class="setup-form" data-review-confirm>
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="operation" value="approve">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> I reviewed the observations, boxes, rows and uncertainties against the physical device.</label>
+    <button class="button button-primary" type="submit">Confirm review</button>
+  </form>
+  {% else %}
+  <form method="post" action="{% url 'draft_action' draft.id %}" class="setup-form" data-review-confirm>
+    {% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}"><input type="hidden" name="operation" value="submit">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> I confirm this reference represents the correctly assembled physical device.</label>
+    <button class="button button-primary" type="submit">Submit Golden Reference</button>
+  </form>
+  {% endif %}
+</div></section>
+{% endif %}
+{% endif %}
+{% endblock %}

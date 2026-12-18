@@ -102,6 +102,7 @@
       controller = null;
       image = acquisition = rect = drag = null;
       prepared = preparing = false;
+      root.dispatchEvent(new CustomEvent("panelsight:acquisition", { bubbles: true, detail: { id: null } }));
       editor.hidden = true;
       find("[data-file-label]").textContent = "Choose image";
       find("[data-preview-wrap]").hidden = true;
@@ -308,6 +309,9 @@
         summary.textContent = `Image prepared · ${output.crop_dimensions.width} × ${output.crop_dimensions.height} px` +
           (output.quality_warnings.length ? ` · ${output.quality_warnings.join(" ")}` : "");
         summary.hidden = false;
+        root.dispatchEvent(new CustomEvent("panelsight:acquisition", {
+          bubbles: true, detail: { id: acquisition },
+        }));
         message();
       } catch (error) {
         if (sequence === uploadSequence) {

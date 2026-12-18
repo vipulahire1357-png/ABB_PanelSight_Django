@@ -1,10 +1,12 @@
 """Opt-in Chrome workflow with a simulated camera. No physical camera is used."""
 import tempfile
 from pathlib import Path
+from shutil import which
 
 import pytest
 from selenium import webdriver
 from selenium.webdriver import ActionChains
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as conditions
 from selenium.webdriver.support.ui import WebDriverWait
@@ -25,7 +27,7 @@ def chrome(settings):
             "--use-fake-ui-for-media-stream", f"--user-data-dir={directory}/profile",
         ):
             options.add_argument(argument)
-        driver = webdriver.Chrome(options=options)
+        driver = webdriver.Chrome(service=Service(executable_path=which("chromedriver")), options=options)
         try:
             yield driver, Path(directory)
         finally:
@@ -46,7 +48,10 @@ def login(driver, url, username):
 
 
 def test_shared_upload_crop_and_simulated_camera(live_server, accounts, chrome):
+    from apps.projects.services import create_project
+
     driver, directory = chrome
+    create_project(accounts["admin"], "Browser smoke project")
     file = directory / "panel.png"
     file.write_bytes(encode(pattern(800, 500)))
     login(driver, live_server.url, "admin")

@@ -1,6 +1,7 @@
 """Operator-only inspection of one owned, prepared acquisition."""
 
 import uuid
+from contextlib import nullcontext
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -8,6 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from apps.inspections.engine_adapter import PURPOSES, inspect_acquisition
 from apps.inspections.engine_artifacts import cleanup_artifacts, store_artifacts
+from apps.references.worker import WorkerBusy, worker_lock
 from common.image_acquisition.exceptions import AcquisitionError
 from inspection_engine import InferenceOptions, InspectionEngine, config_from_django_settings
 from inspection_engine.exceptions import EngineError
@@ -77,14 +79,15 @@ class Command(BaseCommand):
                 engine = InspectionEngine(config)
             else:
                 engine = InspectionEngine(config, provider=FakeProvider(mock_response))
-            artifacts = inspect_acquisition(
-                owner, options["acquisition"], purpose=options["purpose"], engine=engine,
-                options=InferenceOptions(purpose=options["purpose"], use_cache=False,
-                                         targeted_verification=False, max_requests=1),
-            )
+            with worker_lock() if options["live"] else nullcontext():
+                artifacts = inspect_acquisition(
+                    owner, options["acquisition"], purpose=options["purpose"], engine=engine,
+                    options=InferenceOptions(purpose=options["purpose"], use_cache=False,
+                                             targeted_verification=False, max_requests=1),
+                )
             run_id = store_artifacts(owner, options["acquisition"],
                                      "live" if options["live"] else "mock", artifacts)
-        except (AcquisitionError, EngineError, OSError, ValueError) as exc:
+        except (AcquisitionError, EngineError, OSError, ValueError, WorkerBusy) as exc:
             code = getattr(exc, "code", "inspection_error")
             raise CommandError(f"Inspection could not be completed ({code}).") from None
         self.stdout.write(f"Private run {run_id} · mode {('live' if options['live'] else 'mock')} "
