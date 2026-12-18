@@ -1,0 +1,12 @@
+[
+  {
+    "acquisition_id": "00000000-0000-4000-8000-000000000001",
+    "acquisition": "data/acq-0001.json",
+    "image": "data/crop-0001.png",
+    "truth": {
+      "device_id": "BAR1",
+      "upper": [{"text": "-BAR1-1", "bbox": [207, 132, 333, 264]}, {"text": null, "bbox": [387, 132, 513, 264]}],
+      "lower": [{"text": "-BAR1-15", "bbox": [219, 836, 409, 968]}]
+    }
+  }
+]

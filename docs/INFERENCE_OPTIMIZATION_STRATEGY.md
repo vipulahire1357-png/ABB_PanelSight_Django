@@ -1,45 +1,37 @@
 # Inference optimization strategy
 
-These requirements guide future implementation and integration. Phase 2 adds local image acquisition and preparation. It performs no inference or provider communication.
+## Tight regions
 
-## A. Tight ROI cropping
+The primary request uses the validated Phase 2 crop. The default outbound profile preserves PNG pixels and caps the long side at 2048 pixels. Every resize records its exact horizontal and vertical scale. Targeted verification creates secondary regions from the validated crop and records their offsets and scaling. Pixel boxes use exclusive right and bottom edges.
 
-Prefer device, terminal-row or suspect-region crops when they preserve the information needed for recognition. Retain sufficient pixel resolution for OCR. Record source identity, crop bounds, scale and orientation so observations can be mapped back to source coordinates. Keep the source evidence immutable.
+JPEG and WebP profiles are available for controlled evaluation. Compare OCR accuracy on approved representative images before using lossy encoding or smaller resolutions in production. Byte savings do not establish token or accuracy savings.
 
-Benchmark representative images against full-image requests. Measure end-to-end latency, image-token usage and recognition accuracy before adopting a crop strategy. Include cases with context outside the crop and fall back to a larger region when necessary.
+## Set of Mark
 
-Phase 2 extracts the operator-selected ROI at normalized source resolution and writes a lossless PNG. The original bytes are preserved. `compose_crops`, `box_to_crop` and `box_to_source` support future secondary regions and source mapping. No resizing occurs in the stored ROI.
+OpenCV renders numbered boxes on derivative images. Each number maps to one observation ID. Targeted OCR asks for the numbered object and checks the returned marker. Unplaceable labels and overlapping marks are rejected. The original crop remains immutable. Verification is disabled by default.
 
-## B. Set-of-Mark visual overlays
+## Prompt and context caching
 
-Support future numbered bounding-box overlays generated in Python with OpenCV. Associate each marker with a stable observation identifier and record the coordinate transformation. Use a separate derivative image for targeted verification. Preserve the original evidence and record the overlay version and source identity.
+Static prompts have version identifiers and hashes. Dynamic content contains image dimensions or a marker number. Reference answers never enter the prompts. The bounded in-memory cache keys include authorization scope, crop and outbound hashes, prompt and schema versions, provider configuration, model and image profile. Verification keys include the region and overlay identity. Entries expire by TTL and can be invalidated by scope. A bypass forces a fresh request and replaces a successful entry.
 
-Phase 2 supplies half-open pixel boxes and immutable crop hashes. Overlay generation remains a Phase 3 integration.
+The cache is process-local. Gateway context caching is unavailable until the gateway owner confirms support. Provider-reported cached token counts are recorded when present.
 
-## C. Prompt and context caching
+## Structured output
 
-Version stable prompts and static rules. Confirm actual model and gateway support before using implicit or explicit provider caching. Cache keys must include prompt version, provider, model, image identity and reference version where applicable. Enforce confidentiality, access scope, retention and invalidation requirements.
+The default uses the reference JSON object response mode. The engine independently validates the response, rejects malformed JSON and converts coordinates deterministically. Strict JSON Schema and minimal reasoning are available only after explicit capability confirmation. No reasoning or temperature parameter is sent by default.
 
-Phase 2 supplies source, normalized and crop SHA-256 values and opaque identities. No provider cache is created.
+## Bounded concurrency
 
-Golden Reference context may be supplied for targeted comparison or verification. Primary OCR extraction must remain independent of expected answers to avoid bias.
+Each engine lifecycle shares request, image and verification limits, a connection pool, a rate-limit cooldown and an in-flight deduplication table. Budgets count attempts. Operation deadlines include queue waits and provider time. Cancellation releases slots and cancels orphaned work. Retries are bounded and ambiguous outcomes are not retried by default.
 
-## D. Strict structured outputs and minimal thinking
+For a shared worker, keep one engine on one event loop. Multiple processes have independent limits and caches. Before deploying a paid workflow, add durable request identity, cross-process quota coordination and reconciliation of uncertain submissions.
 
-Use `response_schema` or the ABBY gateway’s supported equivalent for compact JSON. Confirm supported controls per provider and model. Use minimal reasoning for straightforward OCR and verification when supported and when accuracy remains acceptable.
+## Offline evaluation
 
-Validate every response independently against the application schema, including identifiers, ranges, coordinates and required fields. Handle refusals, malformed responses and unsupported capabilities explicitly. Keep raw sensitive responses out of ordinary logs.
+Run the synthetic benchmark from PowerShell.
 
-The Phase 2 acquisition contract is a versioned, serializable dataclass. It contains no provider-specific output controls.
+```powershell
+.\.venv\Scripts\python.exe -m validation.benchmark --images 6 --width 900 --height 1100 --latency 0.05
+```
 
-## E. Bounded asynchronous concurrency
-
-Use `asyncio` with configurable concurrency limits for independent device images or suspect crops. Apply request and overall timeouts, bounded retries with backoff, and provider rate limits. Only retry eligible failures.
-
-Derive a durable request identity from the evidence, operation, prompt, model and relevant reference versions. Coordinate in-flight and completed requests to prevent duplicate paid calls, including after restarts. Bound queues and bursts, record outcomes and handle cancellation. Measure latency and cost under realistic load before choosing limits.
-
-Phase 2 decoding, coordinate mapping, cropping and quality functions accept explicit inputs. Future orchestration must bound concurrent memory use and account for full-resolution image buffers. No inference workers run in Phase 2.
-
-## Integration gates
-
-Confirm gateway capabilities, data handling and authorization with the deployment owner. Establish representative evaluation data, accuracy thresholds and observability before enabling paid inference. No provider credentials are required for Phase 1.
+The benchmark measures local processing, request counts, cache hits and simulated latency. It cannot establish model accuracy or live cost. Use approved labelled images and gateway-reported usage for a future evaluation.

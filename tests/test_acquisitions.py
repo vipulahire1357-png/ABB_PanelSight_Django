@@ -51,7 +51,9 @@ def test_upload_prepare_integrity_and_immutability(client, accounts, private_med
     info = response.json()
     ident = info["acquisition_id"]
     assert info["source"]["source_sha256"] == hashlib.sha256(data).hexdigest()
-    assert client.get(info["preview_url"]).status_code == 200
+    preview = client.get(info["preview_url"])
+    assert preview.status_code == 200
+    preview.close()
     response = prepare(client, ident)
     assert response.status_code == 200
     output = response.json()["output"]
@@ -63,6 +65,7 @@ def test_upload_prepare_integrity_and_immutability(client, accounts, private_med
     assert typed.cropped_sha256 == output["cropped_sha256"]
     crop = client.get(response.json()["crop_url"])
     crop_bytes = b"".join(crop.streaming_content)
+    crop.close()
     assert hashlib.sha256(crop_bytes).hexdigest() == output["cropped_sha256"]
     with Image.open(io.BytesIO(crop_bytes)) as roi:
         assert np.array_equal(np.asarray(roi), np.asarray(pattern())[15:75, 10:90])

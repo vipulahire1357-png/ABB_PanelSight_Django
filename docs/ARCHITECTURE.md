@@ -14,11 +14,13 @@ The application runs as one Django deployment using templates, CSS and vanilla J
 | --- | --- |
 | `panelsight` | Settings profiles, URL routing, ASGI and WSGI entry points |
 | `apps.accounts` | Custom Django user, login throttles, lifecycle services and sign-in views |
+| `apps.acquisitions` | Owner-scoped temporary image acquisition records |
 | `apps.core` | Workspace navigation, placeholder pages and health endpoints |
 | `common.security` | Central capability policy, private responses and log redaction |
 | `apps.projects` | Reserved for future project and device boundaries |
 | `apps.references` | Reserved for future Golden Reference management |
-| `apps.inspections` | Reserved for future inspection orchestration |
+| `apps.inspections` | Authorized engine adapter and private operator test command |
+| `inspection_engine` | Standalone perception, verification, provider transport and annotations |
 | `apps.results` | Reserved for future results and review |
 | `apps.history` | Reserved for future administrative history |
 | `backend` | Terminal entry points for account provisioning and management |
@@ -39,13 +41,13 @@ The role field contains ADMIN, INSPECTOR or an unassigned value. Unassigned and 
 
 The results page grants access to its placeholder only. Future submission and review operations must add explicit capability and resource checks. Administrative exports and final dispositions require administrator authorization.
 
-## Future engine boundaries
+## Perception boundary
 
-The Common Inspection Engine will accept immutable evidence references and versioned extraction instructions, then return independently validated observations with source coordinates and provenance. It should operate without expected Golden Reference answers during primary extraction.
+The Common Inspection Engine accepts a verified Phase 2 crop and returns validated observations, source coordinates, provenance and metrics. The Django adapter checks ownership, purpose, expiry and image integrity before invoking it. The adapter returns a separate annotated PNG. Primary extraction receives no expected reference answers. See the [engine contract](INSPECTION_ENGINE_CONTRACT.md).
 
-The Comparison and Decision Engine will accept validated observations, a versioned Golden Reference and an explicit decision policy. It will return traceable differences and proposed dispositions for authorized review. Keep policy decisions separate from image extraction. Neither engine exists in Phase 1.
+The future Comparison and Decision Engine will accept validated observations, a versioned Golden Reference and an explicit decision policy. It will return traceable differences and proposed dispositions for authorized review.
 
-Future orchestration should own authorization, durable state transitions, evidence storage and idempotency. Engines should receive explicit inputs and return typed, serializable outputs. Provider-specific transport belongs behind a separately reviewed adapter. See the [optimization strategy](INFERENCE_OPTIMIZATION_STRATEGY.md).
+Future orchestration will own durable state transitions, evidence retention and cross-process idempotency. The current test command stores private, removable artifacts. The provider client permits only the configured ABBY gateway. See the [optimization strategy](INFERENCE_OPTIMIZATION_STRATEGY.md) and [ABBY configuration](ABBY_CONFIGURATION.md).
 
 ## Operational boundaries
 

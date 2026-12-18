@@ -1,6 +1,6 @@
 # ABB PanelSight
 
-PanelSight provides a Django workspace for industrial electrical panel inspection. Phase 2 adds shared image upload, browser camera capture and precise crop preparation to Inspection Setup and Inspection. Inference and inspection workflows remain reserved for later phases.
+PanelSight provides a Django workspace for industrial electrical panel inspection. Phase 2 adds shared image upload, browser camera capture and precise crop preparation. Phase 3 adds the Common Inspection Engine for device ID and ferrule perception.
 
 ## Windows installation
 
@@ -40,6 +40,7 @@ These commands require trusted terminal access to the application and database. 
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe scripts\smoke.py
 .\.venv\Scripts\python.exe -m scripts.benchmark_acquisition
 ```
@@ -66,6 +67,22 @@ Images are temporary and private. Configure limits in `.env` using the values in
 
 The default expiry is 24 hours. Prepared files must be promoted by a future authorized workflow before expiry if they need durable retention.
 
+## Inspection engine
+
+The engine returns structured observations and a separate annotated PNG. Device Name remains administrator-supplied metadata. No comparison, verdict or inspection history is created.
+
+Prepare an acquisition, then run the offline mock using its owner and UUID.
+
+```powershell
+$Owner = Read-Host "Acquisition owner username"
+$Acquisition = Read-Host "Prepared acquisition UUID"
+.\.venv\Scripts\python.exe manage.py inspect_acquisition --owner $Owner --acquisition $Acquisition --purpose inspection
+```
+
+For an ADMIN setup acquisition use `--purpose golden_reference`. Mock observations are synthetic. Live mode requires gateway approval, a securely configured key and explicit flags. See [ABBY configuration](docs/ABBY_CONFIGURATION.md) for the live procedure and private artifact cleanup.
+
+Run the offline benchmark with `python -m validation.benchmark`. The engine also provides offline schema and input checks through `python -m inspection_engine`.
+
 ## Configuration and deployment
 
 Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a deployment and supply a unique secret, explicit hosts, absolute persistent storage paths and `PANELSIGHT_DEBUG=false`. Review HTTPS, proxy and HSTS settings with the deployment owner. See [deployment notes](deploy/README.md) and [security](docs/SECURITY.md).
@@ -75,6 +92,9 @@ Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a
 - [Architecture](docs/ARCHITECTURE.md)
 - [Inference optimization strategy](docs/INFERENCE_OPTIMIZATION_STRATEGY.md)
 - [Image acquisition contract](docs/IMAGE_ACQUISITION_CONTRACT.md)
+- [Inspection engine contract](docs/INSPECTION_ENGINE_CONTRACT.md)
+- [ABBY configuration](docs/ABBY_CONFIGURATION.md)
+- [Phase 3 implementation report](docs/PHASE_03_IMPLEMENTATION_REPORT.md)
 - [Phase 2 implementation report](docs/PHASE_02_IMPLEMENTATION_REPORT.md)
 - [Security](docs/SECURITY.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
