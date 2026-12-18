@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} · ABB PanelSight{% endblock %}
+{% block breadcrumb %}Request status{% endblock %}
+{% block content %}{% include "components/error_content.html" %}{% endblock %}
+{% block standalone_content %}<main class="standalone-error">{% include "components/error_content.html" %}</main>{% endblock %}

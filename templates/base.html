@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}ABB PanelSight{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/panelsight.svg' %}" type="image/svg+xml">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  {% include "components/icons.html" %}
+  {% if user.is_authenticated and application_role %}
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="shell">
+    <button class="sidebar-scrim" type="button" aria-label="Close navigation" hidden></button>
+    <aside class="sidebar" id="sidebar" aria-label="Application sidebar">
+      <div class="brand">
+        <img src="{% static 'img/abb-logo.svg' %}" alt="ABB" width="48" height="20">
+        <span class="brand-divider"></span>
+        <span class="brand-name">PanelSight</span>
+      </div>
+      <div class="sidebar-section">Workspace</div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        {% for item in navigation_items %}
+        <a href="{% url item.name %}" class="nav-link{% if item.active %} active{% endif %}"{% if item.active %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#icon-{{ item.icon }}"/></svg>
+          <span>{{ item.title }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-account">
+        <div class="account-info">
+          <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+          <span class="account-text"><strong>{{ user.username }}</strong><small>{{ application_role }}</small></span>
+        </div>
+        <form method="post" action="{% url 'logout' %}" data-confirm="Sign out of PanelSight?">
+          {% csrf_token %}
+          <button class="logout-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-logout"/></svg> Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="main-wrap">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="icon-button mobile-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg></button>
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><span>PanelSight</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg><span aria-current="page">{% block breadcrumb %}Workspace{% endblock %}</span></nav>
+        </div>
+        <button class="icon-button theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme"><svg class="icon" aria-hidden="true"><use href="#icon-theme"/></svg></button>
+      </header>
+      <main class="main-content" id="main-content">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+  {% else %}
+  {% block standalone_content %}{% endblock %}
+  {% endif %}
+  {% if messages %}
+  <div class="toast-stack" aria-live="polite">
+    {% for message in messages %}{% include "components/toast.html" %}{% endfor %}
+  </div>
+  {% endif %}
+  {% include "components/confirm.html" %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+<section class="card error-card">
+  <div class="eyebrow">Request status {{ status }}</div>
+  {% if status == 403 %}<h1>Access denied</h1><p>Your account does not have permission to access this page.</p>
+  {% elif status == 404 %}<h1>Page not found</h1><p>The requested page could not be found.</p>
+  {% elif status == 400 %}<h1>Invalid request</h1><p>The request could not be processed.</p>
+  {% else %}<h1>Something went wrong</h1><p>Please try again later.</p>{% endif %}
+  <a class="button button-secondary" href="{% url 'home' %}">Return to workspace</a>
+</section>

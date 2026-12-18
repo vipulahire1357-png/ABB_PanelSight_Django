@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "panelsight.settings.testing"
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".venv", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"panelsight/settings/development.py" = ["F403", "F405"]
+"panelsight/settings/production.py" = ["F403", "F405"]
+"panelsight/settings/testing.py" = ["F403", "F405"]

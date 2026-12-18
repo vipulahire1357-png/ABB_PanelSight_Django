@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · ABB PanelSight{% endblock %}
+{% block standalone_content %}
+<main class="auth-layout">
+  <section class="auth-intro" aria-label="PanelSight">
+    <div class="brand auth-brand">
+      <img src="{% static 'img/abb-logo.svg' %}" alt="ABB" width="48" height="20">
+      <span class="brand-divider"></span><span class="brand-name">PanelSight</span>
+    </div>
+    <div class="intro-copy">
+      <div class="eyebrow">Industrial inspection</div>
+      <h1>Electrical panel<br>inspection workspace</h1>
+      <p>A secure workspace for panel inspection and review.</p>
+      <div class="panel-illustration" aria-hidden="true">
+        <svg viewBox="0 0 360 230" fill="none">
+          <rect x="58" y="18" width="244" height="194" rx="8"/>
+          <rect x="70" y="30" width="220" height="170" rx="3"/>
+          <path d="M85 66h190M85 116h190M85 166h190M104 42v15m152-15v15"/>
+          <path d="M96 74h23v34H96zm31 0h23v34h-23zm31 0h23v34h-23zm31 0h23v34h-23zm31 0h23v34h-23zm31 0h23v34h-23zM96 125h23v33H96zm31 0h23v33h-23zm31 0h23v33h-23zm31 0h23v33h-23zm31 0h23v33h-23zm31 0h23v33h-23z"/>
+          <path class="illustration-accent" d="M45 47V9h38m194 0h38v38M45 183v38h38m194 0h38v-38"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+  <section class="auth-form-area">
+    <button class="icon-button theme-toggle auth-theme" type="button" aria-label="Toggle color theme" title="Toggle color theme"><svg class="icon" aria-hidden="true"><use href="#icon-theme"/></svg></button>
+    <div class="login-card">
+      <div class="login-icon"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg></div>
+      <h2>Sign in</h2>
+      <p class="muted">Enter your PanelSight account credentials.</p>
+      {% if throttled %}<div class="form-alert" role="alert">Too many sign-in attempts. Please try again later.</div>{% endif %}
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" class="login-form" data-loading>
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button-primary sign-in-button" type="submit"><span class="spinner" hidden aria-hidden="true"></span><span data-button-label>Sign in</span></button>
+      </form>
+      <p class="login-help">Account access is managed by your administrator.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}
