@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ workspace.panel_id }} · Inspection{% endblock %}
+{% block breadcrumb %}Inspection{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/image_acquisition.css' %}">
+<link rel="stylesheet" href="{% static 'css/reference_setup.css' %}">
+<link rel="stylesheet" href="{% static 'css/panel_inspection.css' %}">
+<script src="{% static 'js/image_acquisition.js' %}" defer></script>
+<script src="{% static 'js/panel_inspection.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Panel workspace</div><h1>Inspection</h1>
+<p>Stage device images, then submit the panel for perception.</p></div>
+<div data-panel-workspace data-action-url="{% url 'panel_workspace_action' workspace.id %}"
+     data-revision="{{ workspace.revision }}" data-stage-key="{{ stage_key }}">
+  {% csrf_token %}
+  <section class="card setup-card"><div class="card-header">Panel Information</div>
+    <div class="setup-form">
+      <p>Project · <strong>{{ workspace.project.name }}</strong></p>
+      <p>Panel ID · <strong>{{ workspace.panel_id }}</strong></p>
+      <p>Inspector · <strong>{{ user.get_username }}</strong></p>
+      <a href="{% url 'inspection' %}" data-new-workspace>Start a new workspace</a>
+    </div>
+  </section>
+  <section class="card setup-card" id="prepare-image"><div class="card-header">Device Image Preparation</div>
+    <div class="setup-form">
+    {% if available %}
+      <label>Configured Device Name <select data-device{% if replace %} disabled{% endif %}>
+        <option value="">Select a device</option>
+        {% for d in available %}<option value="{{ d.id }}"{% if replace %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select></label>
+      {% if replace %}<p>Replacing the image for {{ replace.device_name }}. The current image remains staged until replacement succeeds.</p>{% endif %}
+      <div data-acquisition-area{% if not replace %} hidden{% endif %}>
+        {% include "components/image_acquisition.html" with page=page acquisition_action="Submit" %}
+      </div>
+      {% if replace %}<input type="hidden" data-replaces value="{{ replace.id }}">{% endif %}
+      <div data-stage-retry hidden><button type="button" class="button button-secondary" data-retry-stage>Retry staging</button>
+        <button type="button" class="button button-secondary" data-cancel-stage>Reload workspace</button></div>
+    {% else %}<p>No additional eligible devices are available. Configure devices and active references in Inspection Setup.</p>{% endif %}
+    </div>
+  </section>
+  <section class="card setup-card"><div class="card-header">Prepared Devices</div>
+    {% for row in rows %}
+    <article class="panel-device">
+      <a href="{% url 'panel_prepared_image' workspace.id row.item.id %}" target="_blank" rel="noopener">
+        <img src="{% url 'panel_prepared_image' workspace.id row.item.id %}" alt="Crop for {{ row.item.device_name }}"></a>
+      <div><strong>{{ row.item.device_name }}</strong>
+        <p>Golden Reference v{{ row.item.reference_version }} · Prepared</p>
+        {% for warning in row.item.acquisition.quality_warnings %}<p class="notice">{{ warning }}</p>{% endfor %}
+        <div class="panel-actions">
+          <a class="button button-secondary" href="?replace={{ row.item.id }}#prepare-image">Replace image</a>
+          <button class="button button-secondary" type="button" data-panel-action="remove" data-id="{{ row.item.id }}">Remove</button>
+        </div>
+        <form class="panel-actions" data-rebind="{{ row.item.id }}">
+          <label>Configured device <select name="device" required>
+            {% if not row.current_eligible %}<option value="">Select an eligible device</option>{% endif %}
+            {% for d in row.choices %}<option value="{{ d.id }}"{% if d.id == row.item.device_id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+          </select></label>
+          <button type="submit" class="button button-secondary">Save / revalidate binding</button>
+        </form>
+      </div>
+    </article>
+    {% empty %}<p class="setup-form">No device images staged yet.</p>{% endfor %}
+  </section>
+  <section class="card setup-card"><div class="card-header">Panel Inspection Progress</div>
+    <div class="setup-form">
+      <p>Prepared devices · {{ prepared_mandatory_count }} of {{ mandatory_count }} mandatory</p>
+      {% if missing %}<p>Required · {% for d in missing %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% for issue in issues %}<p class="notice">{{ issue }}</p>{% endfor %}
+      {% if application_role == "ADMIN" %}<a href="{% url 'setup' %}">Open Inspection Setup</a>{% endif %}
+      {% if not live_enabled %}<p class="notice">Live panel inference is disabled or unconfigured.</p>{% endif %}
+      <button type="button" class="button button-primary" data-panel-action="submit"{% if not ready or not live_enabled %} disabled{% endif %}>Inspect Panel</button>
+    </div>
+  </section>
+  <p data-panel-message role="status" aria-live="polite" hidden></p>
+</div>
+{% endblock %}

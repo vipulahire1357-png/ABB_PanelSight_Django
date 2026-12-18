@@ -44,3 +44,24 @@ Run the synthetic benchmark from PowerShell.
 ```
 
 The benchmark measures local processing, request counts, cache hits and simulated latency. It cannot establish model accuracy or live cost. Use approved labelled images and gateway-reported usage for a future evaluation.
+
+## Panel processing
+
+The unified worker alternates reference and device claims when both queues have
+work. It shares one engine, connection pool, request scheduler, image slots and
+process-local cache. Device cache scopes include the submitted device UUID.
+Each primary request receives its verified device crop and no reference answers.
+Targeted verification remains opt-in and shares the same request limits and
+per-image budget. Automatic provider retries are disabled in the worker.
+The reference-only command and live operator command use the same host lock.
+All processes must share one evidence root on one host.
+
+Measure a simulated panel run with
+
+~~~powershell
+.\.venv\Scripts\python.exe -m validation.panel_benchmark --devices 6 --latency 0.15 --concurrency 3 --width 900 --height 1100
+~~~
+
+This engine-level benchmark includes local preprocessing and simulated provider
+latency. It measures wall time, requests and maximum in-flight requests.
+Live latency, cost and recognition accuracy require separate authorized evaluation.

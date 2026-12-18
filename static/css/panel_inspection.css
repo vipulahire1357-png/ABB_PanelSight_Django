@@ -1,0 +1,6 @@
+.panel-device { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem; padding: 1rem; border-top: 1px solid var(--border); }
+.panel-device img { width: 150px; height: 105px; object-fit: contain; border: 1px solid var(--border); }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-top: .6rem; }
+.panel-actions label { display: grid; gap: .3rem; }
+[data-panel-workspace] [hidden], [data-panel-progress] [hidden] { display: none !important; }
+[data-panel-message] { padding: .75rem; }

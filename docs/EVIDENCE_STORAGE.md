@@ -58,3 +58,21 @@ Back up SQLite consistently and include the matching evidence and private media
 directories. Stop writers for a coordinated backup or use the organization's approved
 snapshot procedure. Restore to separate protected paths and verify hashes before
 switching the application to restored data.
+
+## Panel evidence
+
+The shared store also uses `inspection-staged/<prepared UUID>/` for original,
+normalized and cropped images plus the acquisition contract, and
+`inspection-attempts/<attempt UUID>/` for perception JSON, annotation PNG,
+metrics and issues. Both include a manifest checked against the database.
+Submitted device records retain the exact staged manifest and pinned reference.
+Replacement and removal retain prior bundles. Temporary acquisition cleanup
+cannot invalidate these copies.
+
+Stop web writers and workers before running
+`python manage.py reconcile_panel_evidence --apply --writers-stopped`.
+The dry run omits `--apply`. Complete, still-current promotions can be recovered;
+incomplete or stale promotions are marked abandoned and retained. Interrupted
+staging directories are quarantined. Worker restart marks interrupted inference
+attempts unknown for operator reconciliation. Back up the database and all
+evidence categories together.

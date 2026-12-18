@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Panel progress · ABB PanelSight{% endblock %}
+{% block breadcrumb %}Inspection{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/reference_setup.css' %}">
+<link rel="stylesheet" href="{% static 'css/panel_inspection.css' %}">
+<script src="{% static 'js/panel_inspection.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Panel workspace</div><h1>Panel Inspection Progress</h1>
+<p>Perception processing status for the submitted panel.</p></div>
+<div data-panel-progress data-status-url="{% url 'panel_status' panel.id %}" data-state="{{ panel.state }}">
+  {% csrf_token %}
+  <section class="card setup-card"><div class="card-header">{{ panel.panel_id }}</div>
+    <div class="setup-form">
+      <p>Project · <strong>{{ panel.project.name }}</strong></p>
+      <p>Inspector · <strong>{{ panel.inspector.get_username }}</strong></p>
+      <p>Submitted · {{ panel.submitted_at }}</p>
+      <p>Total devices · {{ devices|length }}</p>
+      <p data-counts>Queued {{ counts.queued }} · Processing {{ counts.processing }} · Perception completed {{ counts.completed }} ·
+        Attention {{ counts.attention }} · Technical errors {{ counts.errors }}</p>
+      <p>Perception status describes image processing only.</p>
+    </div>
+  </section>
+  <section class="card setup-card"><div class="card-header">Device processing</div>
+    {% for d in devices %}
+    <div class="panel-device">
+      <div><strong>{{ d.device_name }}</strong><p data-device-state="{{ d.id }}">{{ d.processing_label }}</p></div>
+      {% if d.state == "error" or d.state == "unknown" %}
+      <form class="setup-form" data-retry-url="{% url 'panel_retry' panel.id d.id %}" data-attempt="{{ d.current_attempt_id }}">
+        {% if d.state == "unknown" %}
+        <label>Gateway reconciliation note <input name="note" minlength="3" maxlength="500" required></label>
+        <label class="check"><input name="acknowledge" type="checkbox" required> I reconciled the gateway outcome</label>
+        {% endif %}
+        <button type="submit" class="button button-secondary"{% if not live_enabled %} disabled{% endif %}>Retry this device</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  <p data-panel-message role="status" aria-live="polite" hidden></p>
+  <a href="{% url 'inspection' %}">Start another workspace</a>
+</div>
+{% endblock %}

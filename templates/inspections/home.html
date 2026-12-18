@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Inspection · ABB PanelSight{% endblock %}
+{% block breadcrumb %}Inspection{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/reference_setup.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow">Panel workspace</div><h1>Inspection</h1>
+<p>Prepare individual device images for one physical panel.</p></div>
+<section class="card setup-card">
+  <div class="card-header">Panel Information</div>
+  <form class="setup-form" method="post" action="{% url 'panel_workspace_create' %}">
+    {% csrf_token %}<input type="hidden" name="creation_key" value="{{ creation_key }}">
+    <label>Project <select name="project" required><option value="">Select an active project</option>
+      {% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+    </select></label>
+    <label>Panel ID <input name="panel_id" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,79}"
+      placeholder="e.g. INLVS-P001" required></label>
+    <p>Inspector · <strong>{{ user.get_username }}</strong></p>
+    {% if not projects %}<p class="notice">No active projects. Ask an administrator to create one in Inspection Setup.</p>{% endif %}
+    <button type="submit" class="button button-primary"{% if not projects %} disabled{% endif %}>Start panel workspace</button>
+  </form>
+</section>
+{% if workspaces %}
+<section class="card setup-card"><div class="card-header">Your open workspaces</div>
+  <ul class="setup-list">{% for w in workspaces %}<li><a href="{% url 'panel_workspace' w.id %}">
+    {{ w.project.name }} / {{ w.panel_id }}</a> · {{ w.updated_at }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

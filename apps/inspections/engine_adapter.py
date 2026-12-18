@@ -70,9 +70,9 @@ def build_engine_input(user, acquisition_id, *, purpose, options=None, request_i
                                  request_id=request_id)
 
 
-def verified_engine_input(output, png, *, user, purpose, options=None, request_id=None):
+def verified_engine_input(output, png, *, user, purpose, options=None, request_id=None, authorization_scope=None):
     item_input = engine_input_from_acquisition(
-        output, png, authorization_scope=f"user:{user.pk}:{purpose}",
+        output, png, authorization_scope=authorization_scope or f"user:{user.pk}:{purpose}",
         request_id=request_id, options=options or InferenceOptions(purpose=purpose),
     )
     config = config_from_django_settings(settings)
@@ -92,9 +92,15 @@ def inspect_acquisition(user, acquisition_id, *, purpose, engine=None, options=N
     return InspectionArtifacts(result=result, annotated_png=engine.annotate(item, result))
 
 
-def _build_outside_transaction(user, acquisition_id, promoted_draft_id=None, **kwargs):
+def _build_outside_transaction(user, acquisition_id, promoted_draft_id=None, panel_attempt_id=None, **kwargs):
     if connection.in_atomic_block:
         raise RuntimeError("Inspection must run outside a database transaction.")
+    if panel_attempt_id is not None:
+        if promoted_draft_id is not None:
+            raise ValueError("Only one promoted evidence source is allowed.")
+        from apps.inspections.jobs import promoted_panel_input
+
+        return promoted_panel_input(user, acquisition_id, panel_attempt_id, **kwargs)
     if promoted_draft_id is not None:
         if kwargs["purpose"] != "golden_reference":
             raise AcquisitionMissing("Acquisition not found.")
@@ -105,11 +111,11 @@ def _build_outside_transaction(user, acquisition_id, promoted_draft_id=None, **k
 
 
 async def inspect_acquisition_async(user, acquisition_id, *, purpose, engine, options=None,
-                                    request_id=None, promoted_draft_id=None):
+                                    request_id=None, promoted_draft_id=None, panel_attempt_id=None):
     """Use a started, shared engine in an asynchronous worker."""
     item = await sync_to_async(_build_outside_transaction, thread_sensitive=True)(
         user, acquisition_id, purpose=purpose, options=options, request_id=request_id,
-        promoted_draft_id=promoted_draft_id,
+        promoted_draft_id=promoted_draft_id, panel_attempt_id=panel_attempt_id,
     )
     result = await engine.inspect(item)
     annotation = await asyncio.to_thread(engine.annotate, item, result)

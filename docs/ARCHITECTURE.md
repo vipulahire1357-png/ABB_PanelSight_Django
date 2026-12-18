@@ -19,7 +19,8 @@ The application runs as one Django deployment using templates, CSS and vanilla J
 | `common.security` | Central capability policy, private responses and log redaction |
 | `apps.projects` | Project and configured-device lifecycle and selection |
 | `apps.references` | Reference drafts, generation queue, review, publication and evidence recovery |
-| `apps.inspections` | Authorized engine adapter and private operator test command |
+| `apps.inspections` | Panel workspaces, submissions, durable device jobs, progress and verified comparison inputs |
+| `common.private_evidence` | Shared private, immutable evidence bundles and integrity checks |
 | `inspection_engine` | Standalone perception, verification, provider transport and annotations |
 | `apps.results` | Reserved for future results and review |
 | `apps.history` | Reserved for future administrative history |
@@ -39,7 +40,8 @@ The role field contains ADMIN, INSPECTOR or an unassigned value. Unassigned and 
 | Inspection History | Yes | No |
 | Future reference management and final dispositions | Yes | No |
 
-The results page grants access to its placeholder only. Future submission and review operations must add explicit capability and resource checks. Administrative exports and final dispositions require administrator authorization.
+The results page grants access to its placeholder only. Panel workspaces and submissions
+are owner-scoped for both roles. Administrative exports and final dispositions remain future work.
 
 ## Perception boundary
 
@@ -48,6 +50,16 @@ The Common Inspection Engine accepts a verified Phase 2 crop and returns validat
 The future Comparison and Decision Engine will accept validated observations, a versioned Golden Reference and an explicit decision policy. It will return traceable differences and proposed dispositions for authorized review.
 
 Inspection Setup owns durable draft transitions and private evidence promotion. The generation worker and live operator command share a single-host admission lock. See the [evidence guide](EVIDENCE_STORAGE.md), [reference contract](GOLDEN_REFERENCE_CONTRACT.md), [optimization strategy](INFERENCE_OPTIMIZATION_STRATEGY.md) and [ABBY configuration](ABBY_CONFIGURATION.md).
+
+## Panel inspection
+
+An immutable project and Panel ID identify each operator-owned workspace. Prepared
+images are promoted into private storage and bound to verified active references.
+Submission rechecks readiness, snapshots mandatory devices and reference versions,
+and creates device attempts in one short transaction. The unified worker shares one
+engine and the existing host lock with the legacy reference command. Device progress
+and retries operate on durable attempts. The [panel contract](PANEL_INSPECTION_CONTRACT.md)
+defines the verified boundary for Phase 6.
 
 ## Operational boundaries
 

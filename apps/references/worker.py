@@ -68,6 +68,13 @@ async def process_one(engine, inspector=inspect_acquisition_async):
     attempt_id = await db(claim_attempt)()
     if attempt_id is None:
         return False
+    await process_claimed(engine, attempt_id, inspector=inspector)
+    return True
+
+
+async def process_claimed(engine, attempt_id, inspector=inspect_acquisition_async):
+    def db(fn):
+        return sync_to_async(fn, thread_sensitive=True)
     try:
         user, draft_id, acquisition_id, bypass = await db(attempt_context)(attempt_id)
         artifacts = await inspector(user, acquisition_id, purpose="golden_reference", engine=engine,
@@ -83,7 +90,6 @@ async def process_one(engine, inspector=inspect_acquisition_async):
     except Exception:
         # A failure after dispatch may have reached the gateway. Never retry it automatically.
         await db(finish_attempt)(attempt_id, code="worker_interrupted", unknown=True)
-    return True
 
 
 async def run_worker(config, *, once=False, poll_seconds=2):

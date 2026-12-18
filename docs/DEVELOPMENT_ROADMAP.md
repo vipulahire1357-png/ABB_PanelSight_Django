@@ -17,11 +17,15 @@ Integrate the Common Inspection Engine, authorized acquisition adapter, private 
 Deliver administrator project and device management, durable reference generation,
 review, versioned publication and private evidence recovery.
 
+## Phase 5
+
+Deliver owner-scoped multi-device workspaces, pinned reference bindings, durable
+panel submission, bounded shared perception processing and verified Phase 6 inputs.
+
 ## Subsequent phases
 
-1. Integrate inspection orchestration with the active-device and verified reference contracts.
-2. Integrate deterministic comparison and authorized decision review.
-3. Introduce durable results and administrative history when their contracts are approved.
-4. Validate operational security, accuracy, concurrency, cost and recovery before deployment.
+1. Integrate deterministic comparison and authorized decision review in Phase 6.
+2. Introduce durable results and administrative history when their contracts are approved.
+3. Validate operational security, accuracy, concurrency, cost and recovery before deployment.
 
 Sequence and acceptance criteria for future phases require separate approval.

@@ -21,6 +21,7 @@ pytestmark = [pytest.mark.browser, pytest.mark.django_db(transaction=True)]
 def chrome(settings):
     with tempfile.TemporaryDirectory(prefix="panelsight-browser-") as directory:
         settings.MEDIA_ROOT = Path(directory) / "media"
+        settings.EVIDENCE_ROOT = Path(directory) / "evidence"
         options = webdriver.ChromeOptions()
         for argument in (
             "--headless=new", "--window-size=1440,1000", "--use-fake-device-for-media-stream",
@@ -47,11 +48,18 @@ def login(driver, url, username):
     driver.find_element(By.CSS_SELECTOR, "button[type=submit]").click()
 
 
-def test_shared_upload_crop_and_simulated_camera(live_server, accounts, chrome):
-    from apps.projects.services import create_project
+def test_shared_upload_crop_and_simulated_camera(live_server, accounts, chrome, settings):
+    from apps.projects.services import create_device, create_project
+    from tests.panel_helpers import publish_reference, workspace_for
 
     driver, directory = chrome
-    create_project(accounts["admin"], "Browser smoke project")
+    settings.REFERENCE_LIVE_ENABLED = True
+    settings.INFERENCE_PROVIDER = "abby"
+    settings.ABBY_CONFIG = {"base_url": "https://api.abby.abb.com", "api_key": "unit-test-only", "model": "test"}
+    project = create_project(accounts["admin"], "Browser smoke project")
+    device = create_device(accounts["admin"], project.id, "VMR")
+    publish_reference(accounts["admin"], project, device)
+    workspace = workspace_for(accounts["inspector"], project)
     file = directory / "panel.png"
     file.write_bytes(encode(pattern(800, 500)))
     login(driver, live_server.url, "admin")
@@ -76,6 +84,12 @@ def test_shared_upload_crop_and_simulated_camera(live_server, accounts, chrome):
     confirm.click()
     wait_for(driver, "[data-result]")
     driver.get(live_server.url + "/inspection/")
+    wait_for(driver, "form[action*=workspaces]")
+    driver.delete_all_cookies()
+    login(driver, live_server.url, "inspector")
+    driver.get(live_server.url + f"/inspection/workspaces/{workspace.id}/")
+    wait_for(driver, "[data-device]")
+    driver.find_element(By.CSS_SELECTOR, "[data-device] option[value='" + str(device.id) + "']").click()
     wait_for(driver, "[data-image-acquisition]")
     driver.find_element(By.CSS_SELECTOR, "[data-camera]").click()
     capture = wait_for(driver, "[data-capture]")
@@ -87,8 +101,5 @@ def test_shared_upload_crop_and_simulated_camera(live_server, accounts, chrome):
     driver.find_element(By.CSS_SELECTOR, "[data-full]").click()
     driver.find_element(By.CSS_SELECTOR, "[data-confirm-crop]").click()
     wait_for(driver, "[data-result]")
-    driver.delete_all_cookies()
-    login(driver, live_server.url, "inspector")
-    wait_for(driver, "[data-image-acquisition]")
     assert "/inspection/" in driver.current_url
     assert not driver.find_elements(By.CSS_SELECTOR, 'a[href="/inspection-setup/"]')

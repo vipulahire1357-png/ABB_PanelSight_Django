@@ -98,6 +98,29 @@ For an ADMIN setup acquisition use `--purpose golden_reference`. Mock observatio
 
 Run the offline benchmark with `python -m validation.benchmark`. The engine also provides offline schema and input checks through `python -m inspection_engine`.
 
+## Panel inspection
+
+ADMIN and INSPECTOR can start an owner-scoped workspace, stage individual device
+crops and submit the panel after all mandatory devices are ready. Submission pins
+the verified reference versions. The progress page tracks perception and supports
+individual retries. Quality decisions remain a future phase.
+
+Live panel inference defaults to disabled. After approval for ABBY image transfer
+and cost, configure credentials securely and set
+`PANELSIGHT_INSPECTION_LIVE_ENABLED=true` in the web and worker environments.
+Set `PANELSIGHT_REFERENCE_LIVE_ENABLED=true` in both if reference generation is
+also required. Run one unified worker on the same host and evidence root
+
+~~~powershell
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+# In a second PowerShell window with the same approved configuration
+.\.venv\Scripts\python.exe manage.py process_inference_jobs
+~~~
+
+See the [operator SOP](docs/INSPECTION_OPERATOR_SOP.md) and
+[panel contract](docs/PANEL_INSPECTION_CONTRACT.md). The worker supports
+`--status` and `--once`. The legacy reference-only command remains available.
+
 ## Configuration and deployment
 
 Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a deployment and supply a unique secret, explicit hosts, absolute persistent storage paths and `PANELSIGHT_DEBUG=false`. Review HTTPS, proxy and HSTS settings with the deployment owner. See [deployment notes](deploy/README.md) and [security](docs/SECURITY.md).
@@ -111,6 +134,9 @@ Copy `.env.example` for local development. Set `PANELSIGHT_ENV=production` for a
 - [ABBY configuration](docs/ABBY_CONFIGURATION.md)
 - [Phase 3 implementation report](docs/PHASE_03_IMPLEMENTATION_REPORT.md)
 - [Phase 4 implementation report](docs/PHASE_04_IMPLEMENTATION_REPORT.md)
+- [Phase 5 implementation report](docs/PHASE_05_IMPLEMENTATION_REPORT.md)
+- [Inspection operator SOP](docs/INSPECTION_OPERATOR_SOP.md)
+- [Panel inspection contract](docs/PANEL_INSPECTION_CONTRACT.md)
 - [Inspection Setup SOP](docs/INSPECTION_SETUP_SOP.md)
 - [Golden Reference contract](docs/GOLDEN_REFERENCE_CONTRACT.md)
 - [Evidence storage](docs/EVIDENCE_STORAGE.md)

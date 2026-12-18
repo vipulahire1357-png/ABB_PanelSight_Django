@@ -321,6 +321,7 @@
           find("[data-full]").disabled = false;
           message(error.message, true);
           confirm.disabled = !valid(rect);
+          root.dispatchEvent(new CustomEvent("panelsight:acquisition-error", { bubbles: true }));
         }
       }
     });

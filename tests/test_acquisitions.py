@@ -140,12 +140,13 @@ def test_csrf_and_shared_component(client, accounts, private_media):
     from apps.projects.services import create_project
 
     create_project(accounts["admin"], "Setup component test")
-    for role, pages in (("admin", ["setup", "inspection"]), ("inspector", ["inspection"])):
+    client.force_login(accounts["admin"])
+    response = client.get(reverse("setup"))
+    assert b"data-image-acquisition" in response.content
+    assert reverse("acquisition_upload", args=["setup"]).encode() in response.content
+    for role in ("admin", "inspector"):
         client.force_login(accounts[role])
-        for page in pages:
-            response = client.get(reverse(page))
-            assert b"data-image-acquisition" in response.content
-            assert reverse("acquisition_upload", args=[page]).encode() in response.content
+        assert b"Panel Information" in client.get(reverse("inspection")).content
     secure = Client(enforce_csrf_checks=True)
     secure.force_login(accounts["admin"])
     assert upload(secure).status_code == 403

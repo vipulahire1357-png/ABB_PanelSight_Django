@@ -3,6 +3,7 @@ from django.urls import path
 from apps.accounts.views import SignInView, SignOutView
 from apps.acquisitions import views as acquisition_views
 from apps.core import views
+from apps.inspections import views as inspection_views
 from apps.references import views as reference_views
 
 urlpatterns = [
@@ -27,7 +28,17 @@ urlpatterns = [
          name="reference_action"),
     path("inspection-setup/references/<uuid:reference_id>/image/<str:variant>/", reference_views.reference_image,
          name="reference_image"),
-    path("inspection/", views.page_views["inspection"], name="inspection"),
+    path("inspection/", inspection_views.home, name="inspection"),
+    path("inspection/workspaces/", inspection_views.workspace_create, name="panel_workspace_create"),
+    path("inspection/workspaces/<uuid:workspace_id>/", inspection_views.workspace_detail, name="panel_workspace"),
+    path("inspection/workspaces/<uuid:workspace_id>/action/", inspection_views.workspace_action,
+         name="panel_workspace_action"),
+    path("inspection/workspaces/<uuid:workspace_id>/images/<uuid:prepared_id>/", inspection_views.prepared_image,
+         name="panel_prepared_image"),
+    path("inspection/panels/<uuid:panel_id>/", inspection_views.panel_progress, name="panel_progress"),
+    path("inspection/panels/<uuid:panel_id>/status/", inspection_views.panel_status, name="panel_status"),
+    path("inspection/panels/<uuid:panel_id>/devices/<uuid:device_id>/retry/", inspection_views.panel_retry,
+         name="panel_retry"),
     path("inspection-results/", views.page_views["results"], name="results"),
     path("inspection-history/", views.page_views["history"], name="history"),
     path("image-acquisitions/<str:purpose>/upload/", acquisition_views.upload, name="acquisition_upload"),
